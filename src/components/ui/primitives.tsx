@@ -11,7 +11,7 @@ import type { CheckStatus } from '../../rules/program';
 type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'quiet-danger';
 
 const BUTTON_BASE =
-  'inline-flex items-center justify-center gap-1.5 rounded-sm font-semibold leading-none whitespace-nowrap select-none ' +
+  'inline-flex items-center justify-center gap-1.5 rounded-full font-semibold leading-none whitespace-nowrap select-none ' +
   'transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:translate-y-px ' +
   'disabled:pointer-events-none disabled:opacity-45';
 
@@ -24,9 +24,9 @@ const BUTTON_VARIANT: Record<ButtonVariant, string> = {
 };
 
 const BUTTON_SIZE = {
-  sm: 'h-7 px-2.5 text-[12.5px]',
-  md: 'h-9 px-3.5 text-[13.5px]',
-  lg: 'h-10 px-4 text-[14.5px]',
+  sm: 'h-7 px-3 text-[12.5px]',
+  md: 'h-9 px-4 text-[13.5px]',
+  lg: 'h-11 px-5 text-[14.5px]',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -81,7 +81,7 @@ export function IconButton({ label, children, className, tone = 'default', type,
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-transparent text-ink-2',
+        'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-transparent text-ink-2',
         'transition-colors duration-150 hover:border-rule-strong hover:bg-paper hover:text-ink',
         'disabled:pointer-events-none disabled:opacity-35',
         tone === 'danger' && 'hover:border-terracotta-deep hover:text-terracotta-deep',
@@ -124,7 +124,7 @@ export function Tag({
     <span
       title={title}
       className={cn(
-        'inline-flex items-center gap-1 rounded-xs border px-1.5 py-[3px] text-[11px] leading-none font-semibold tracking-[0.02em] whitespace-nowrap',
+        'inline-flex items-center gap-1 rounded-full border px-2 py-[3px] text-[11px] leading-none font-semibold tracking-[0.02em] whitespace-nowrap',
         TAG_TONE[tone],
         className,
       )}
@@ -165,7 +165,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, s
       role="radiogroup"
       aria-label={label}
       data-testid={testId}
-      className="inline-flex max-w-full rounded-md border border-rule-strong bg-surface p-[3px]"
+      className="inline-flex max-w-full rounded-full border border-rule-strong bg-surface p-[3px]"
     >
       {options.map((option, index) => {
         const selected = option.value === value;
@@ -182,8 +182,8 @@ export function Segmented<T extends string>({ label, value, options, onChange, s
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              'flex min-w-0 flex-col items-start rounded-[3px] text-left transition-[background-color,color,box-shadow] duration-150',
-              size === 'sm' ? 'px-2.5 py-1' : 'px-3 py-1.5',
+              'flex min-w-0 flex-col items-start rounded-full text-left transition-[background-color,color,box-shadow] duration-150',
+              size === 'sm' ? 'px-3 py-1' : 'px-4 py-1.5',
               selected ? 'bg-paper text-ink shadow-paper' : 'text-ink-2 hover:text-ink',
             )}
           >

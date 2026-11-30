@@ -11,7 +11,7 @@ export function ViewSwitch({ active }: { active: 'studio' | 'preview' }) {
   return (
     <nav
       aria-label="Program view"
-      className="inline-flex rounded-md border border-rule-strong bg-surface p-[3px]"
+      className="inline-flex rounded-full border border-rule-strong bg-surface p-[3px]"
       data-testid="view-switch"
     >
       {items.map((item) => (
@@ -21,7 +21,7 @@ export function ViewSwitch({ active }: { active: 'studio' | 'preview' }) {
           aria-current={active === item.id ? 'page' : undefined}
           data-testid={`switch-${item.id}`}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap no-underline transition-[background-color,color,box-shadow] duration-150',
+            'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap no-underline transition-[background-color,color,box-shadow] duration-150',
             active === item.id ? 'bg-paper text-ink shadow-paper' : 'text-ink-2 hover:text-ink',
           )}
         >

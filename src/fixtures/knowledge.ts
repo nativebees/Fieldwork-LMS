@@ -56,6 +56,28 @@ export const SOURCES: SourceReference[] = [
     reviewNote: 'Synthetic. Replace with the customer’s own list before any delivery.',
   },
   {
+    id: 'src-smart-report',
+    kind: 'synthetic-analytics',
+    title: 'Meridian Works Smart Report: Marketing',
+    publisher: 'Fieldwork synthetic fixture',
+    summary:
+      'A synthetic report for Marketing covering 26 October to 22 November 2026. Its sections, units and sharing rules follow the documented Smart reports feature. The numbers and session summaries were invented for this demo. Claude did not generate it.',
+    checkedOn: '2026-11-23',
+    review: 'reviewed',
+    reviewNote: 'Synthetic. The checked date is the fixture’s generated date.',
+  },
+  {
+    id: 'src-smart-reports-doc',
+    kind: 'official',
+    title: 'Get started with smart reports',
+    publisher: 'Claude Help Center',
+    url: 'https://support.claude.com/en/articles/16893491-get-started-with-smart-reports',
+    summary:
+      'Smart reports are an Enterprise analytics feature that is off by default. An owner or admin creates one on demand for a team or department and a range of up to 28 days. Claude reads a sample of transcripts in that scope and reports on workstreams, deliverables, task outcomes, pain points, inefficiencies and recommendations, counted in sessions and spend at list price. Reports can be shared, and attribution to individuals is off by default. They are not designed for evaluating individual performance.',
+    checkedOn: '2026-11-30',
+    review: 'reviewed',
+  },
+  {
     id: 'src-usage-analytics',
     kind: 'official',
     title: 'View usage analytics for Team and Enterprise plans',

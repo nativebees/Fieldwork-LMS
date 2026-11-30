@@ -6,14 +6,15 @@ import { useCallback, useEffect, useState } from 'react';
  * local edits.
  */
 
-export type ViewId = 'account' | 'rehearsal' | 'studio' | 'preview' | 'review';
+export type ViewId = 'home' | 'account' | 'rehearsal' | 'studio' | 'preview' | 'review';
 
-export const VIEWS: Array<{ id: ViewId; label: string; step: number }> = [
-  { id: 'account', label: 'Account', step: 1 },
-  { id: 'rehearsal', label: 'Rehearsal', step: 2 },
-  { id: 'studio', label: 'Studio', step: 3 },
-  { id: 'preview', label: 'Preview', step: 4 },
-  { id: 'review', label: 'Review', step: 5 },
+/** The five steps of the guide. The welcome page ('home') sits in front of them. */
+export const VIEWS: Array<{ id: Exclude<ViewId, 'home'>; label: string; step: number; summary: string }> = [
+  { id: 'account', label: 'Signal', step: 1, summary: 'Read the Smart Report and pick the signal worth a conversation.' },
+  { id: 'rehearsal', label: 'Rehearse', step: 2, summary: 'Practise discovery with a scripted sponsor. The customer changes the brief.' },
+  { id: 'studio', label: 'Build', step: 3, summary: 'Shape an enablement plan around what the customer told you.' },
+  { id: 'preview', label: 'Preview', step: 4, summary: 'See the plan as the customer’s team will, and try the practice.' },
+  { id: 'review', label: 'Prove', step: 5, summary: 'Compare before and after, and set the measures that show it worked.' },
 ];
 
 export interface Route {
@@ -24,10 +25,11 @@ export interface Route {
 export function parseHash(hash: string): Route {
   const [, view, param] = hash.replace(/^#/, '').split('/');
   const known = VIEWS.find((v) => v.id === view);
-  return { view: known ? known.id : 'account', param: known && param ? decodeURIComponent(param) : null };
+  return { view: known ? known.id : 'home', param: known && param ? decodeURIComponent(param) : null };
 }
 
 export function hrefFor(view: ViewId, param?: string | null): string {
+  if (view === 'home') return '#/';
   return `#/${view}${param ? `/${encodeURIComponent(param)}` : ''}`;
 }
 

@@ -1,5 +1,6 @@
 import type { AnalyticsSnapshot, Cohort, Department, HypothesisKind, LearningNeedHypothesis, UsageObservation } from '../types';
 import { FREQUENT_CHAT_DAYS, buildObservations, summarizeCohorts } from './analytics';
+import { formatCount, summarizeSmartReport } from './smartReport';
 
 /**
  * Deterministic eligibility rules that turn observations into a hypothesis.
@@ -102,5 +103,21 @@ function build(cohort: Cohort, observations: UsageObservation[]): LearningNeedHy
 export function buildHypotheses(snapshot: AnalyticsSnapshot): LearningNeedHypothesis[] {
   const cohorts = summarizeCohorts(snapshot.members);
   const observations = buildObservations(snapshot);
-  return cohorts.map((c) => build(c, observations)).sort((a, b) => a.priority - b.priority);
+  const report = snapshot.smartReport;
+  return cohorts
+    .map((c) => {
+      const hypothesis = build(c, observations);
+      // The customer's Smart Report corroborates the pattern for the department it covers.
+      if (hypothesis.kind !== 'investigate-repeatable-work' || report.scope.name !== c.department) return hypothesis;
+      const summary = summarizeSmartReport(report);
+      return {
+        ...hypothesis,
+        title: `${summary.focus.label}: a repeated pattern`,
+        signal: `${summary.focus.label} are the largest workstream in the ${c.department} Smart Report: ${formatCount(summary.focus.sessions)} of ${formatCount(summary.sessions)} sessions (${summary.focus.sessionShare}%). In ${summary.focusRepeatedContext} of them the same background was pasted in again. ${hypothesis.signal}`,
+        reason: `The report recommends packaging the pattern as a shared skill. ${hypothesis.reason}`,
+        alternativeExplanation: `${hypothesis.alternativeExplanation} The report counts rework. It cannot say why a brief was sent back.`,
+        sourceIds: ['src-smart-report', 'src-smart-reports-doc', ...hypothesis.sourceIds],
+      };
+    })
+    .sort((a, b) => a.priority - b.priority);
 }

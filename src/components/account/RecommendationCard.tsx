@@ -29,9 +29,11 @@ function choiceLabel(choiceId: string | null): string | null {
 interface Props {
   hypothesis: LearningNeedHypothesis;
   onOpenEvidence: () => void;
+  /** Show only the accept, adapt or dismiss control. Used by the guided flow, which presents the rest in stages. */
+  decisionOnly?: boolean;
 }
 
-export function RecommendationCard({ hypothesis, onOpenEvidence }: Props) {
+export function RecommendationCard({ hypothesis, onOpenEvidence, decisionOnly = false }: Props) {
   const { state, dispatch } = useStore();
   const { announce } = useFeedback();
   const coaching = activeCoachingProvider();
@@ -79,85 +81,89 @@ export function RecommendationCard({ hypothesis, onOpenEvidence }: Props) {
 
   return (
     <article className="paper" data-testid={`rec-${hypothesis.id}`} aria-labelledby={`${hypothesis.id}-title`}>
-      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-rule px-5 pt-4 pb-3">
-        <div className="min-w-0">
-          <div className="mb-1.5 flex flex-wrap items-center gap-2">
-            <span className="meta tabular">Priority {hypothesis.priority}</span>
-            <Tag tone={kind.tone}>{kind.label}</Tag>
-          </div>
-          <h3 id={`${hypothesis.id}-title`} className="font-display text-[20px]">
-            {hypothesis.title}
-          </h3>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Button
-            size="sm"
-            icon={<FileSearch size={13} aria-hidden="true" />}
-            onClick={onOpenEvidence}
-            data-testid={`evidence-${hypothesis.id}`}
-          >
-            Evidence
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-expanded={pipOpen}
-            icon={<MessageSquare size={13} aria-hidden="true" />}
-            onClick={() => setPipOpen((v) => !v)}
-            data-testid={`ask-pip-${hypothesis.id}`}
-          >
-            {pipOpen ? 'Hide Pip' : 'Ask Pip'}
-          </Button>
-        </div>
-      </header>
+      {!decisionOnly && (
+        <>
+          <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-rule px-5 pt-4 pb-3">
+            <div className="min-w-0">
+              <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                <span className="meta tabular">Priority {hypothesis.priority}</span>
+                <Tag tone={kind.tone}>{kind.label}</Tag>
+              </div>
+              <h3 id={`${hypothesis.id}-title`} className="font-display text-[20px]">
+                {hypothesis.title}
+              </h3>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Button
+                size="sm"
+                icon={<FileSearch size={13} aria-hidden="true" />}
+                onClick={onOpenEvidence}
+                data-testid={`evidence-${hypothesis.id}`}
+              >
+                Evidence
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-expanded={pipOpen}
+                icon={<MessageSquare size={13} aria-hidden="true" />}
+                onClick={() => setPipOpen((v) => !v)}
+                data-testid={`ask-pip-${hypothesis.id}`}
+              >
+                {pipOpen ? 'Hide Pip' : 'Ask Pip'}
+              </Button>
+            </div>
+          </header>
 
-      {pipOpen && pip.status === 'ready' && (
-        <div className="border-b border-rule bg-surface-soft px-5 py-3">
-          <PipNote state={pip.value.pip} testId={`pip-${hypothesis.id}`}>
-            {pip.value.message}
-          </PipNote>
-        </div>
+          {pipOpen && pip.status === 'ready' && (
+            <div className="border-b border-rule bg-surface-soft px-5 py-3">
+              <PipNote state={pip.value.pip} testId={`pip-${hypothesis.id}`}>
+                {pip.value.message}
+              </PipNote>
+            </div>
+          )}
+
+          <dl className="px-5 py-1">
+            <DefRow term="Observed">
+              <p>{hypothesis.signal}</p>
+              <p className="meta mt-1">
+                {formatDateRange(OBSERVATION_WINDOW.start, OBSERVATION_WINDOW.end)} UTC · {SNAPSHOT_LABEL}
+              </p>
+            </DefRow>
+            <DefRow term={hasHypothesis ? 'Hypothesis' : 'Reading'}>
+              {hasHypothesis && (
+                <Tag tone="outline" className="mr-2 align-[1px]">
+                  Hypothesis, not a diagnosis
+                </Tag>
+              )}
+              {hypothesis.statement} <span className="text-ink-2">{hypothesis.reason}</span>
+            </DefRow>
+            <DefRow term="Could also be">{hypothesis.alternativeExplanation}</DefRow>
+            <DefRow term="Missing">{hypothesis.missingContext}</DefRow>
+            <DefRow term="Ask">
+              {guidance.status === 'ready' ? (
+                <p className="font-serif text-[16px] leading-snug italic" data-testid={`question-${hypothesis.id}`}>
+                  “{guidance.value.question}”
+                </p>
+              ) : guidance.status === 'loading' ? (
+                <p className="text-ink-2">Loading guidance.</p>
+              ) : (
+                <p>“{hypothesis.validationQuestion}”</p>
+              )}
+            </DefRow>
+            <DefRow term="Propose">
+              <p>
+                <span className="font-semibold">Work artifact.</span> {hypothesis.proposedArtifact}.
+              </p>
+              <p className="mt-0.5">
+                <span className="font-semibold">Intervention.</span> {hypothesis.proposedIntervention}
+              </p>
+            </DefRow>
+          </dl>
+        </>
       )}
 
-      <dl className="px-5 py-1">
-        <DefRow term="Observed">
-          <p>{hypothesis.signal}</p>
-          <p className="meta mt-1">
-            {formatDateRange(OBSERVATION_WINDOW.start, OBSERVATION_WINDOW.end)} UTC · {SNAPSHOT_LABEL}
-          </p>
-        </DefRow>
-        <DefRow term={hasHypothesis ? 'Hypothesis' : 'Reading'}>
-          {hasHypothesis && (
-            <Tag tone="outline" className="mr-2 align-[1px]">
-              Hypothesis, not a diagnosis
-            </Tag>
-          )}
-          {hypothesis.statement} <span className="text-ink-2">{hypothesis.reason}</span>
-        </DefRow>
-        <DefRow term="Could also be">{hypothesis.alternativeExplanation}</DefRow>
-        <DefRow term="Missing">{hypothesis.missingContext}</DefRow>
-        <DefRow term="Ask">
-          {guidance.status === 'ready' ? (
-            <p className="font-serif text-[16px] leading-snug italic" data-testid={`question-${hypothesis.id}`}>
-              “{guidance.value.question}”
-            </p>
-          ) : guidance.status === 'loading' ? (
-            <p className="text-ink-2">Loading guidance.</p>
-          ) : (
-            <p>“{hypothesis.validationQuestion}”</p>
-          )}
-        </DefRow>
-        <DefRow term="Propose">
-          <p>
-            <span className="font-semibold">Work artifact.</span> {hypothesis.proposedArtifact}.
-          </p>
-          <p className="mt-0.5">
-            <span className="font-semibold">Intervention.</span> {hypothesis.proposedIntervention}
-          </p>
-        </DefRow>
-      </dl>
-
-      <footer className="rounded-b-md border-t border-rule bg-surface-soft px-5 py-3.5">
+      <footer className={cn('bg-surface-soft px-5 py-4', decisionOnly ? 'rounded-lg' : 'rounded-b-lg border-t border-rule')}>
         {decision && mode === 'idle' ? (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2" data-testid={`decision-recorded-${hypothesis.id}`}>
             <div className="min-w-0 text-[13.5px]">
