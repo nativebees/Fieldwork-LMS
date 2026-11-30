@@ -104,7 +104,7 @@ function Shell() {
         </a>
 
         {!chromeHidden && (
-          <header className="sticky top-0 z-40">
+          <header className="z-40 md:sticky md:top-0">
             {/* Identity and boundary strip. Always visible, so the nature of the demo is never in doubt. */}
             <div className="border-b border-rule bg-surface-soft">
               <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-1.5 sm:px-6">
@@ -131,9 +131,9 @@ function Shell() {
 
                 <nav
                   aria-label="Guide steps"
-                  className="scroll-quiet order-last -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 lg:order-none lg:mx-0 lg:flex lg:w-auto lg:flex-1 lg:justify-center lg:px-0"
+                  className="scroll-quiet order-last w-full overflow-x-auto lg:order-none lg:flex lg:w-auto lg:flex-1 lg:justify-center"
                 >
-                  <ol className="inline-flex items-center gap-0.5 rounded-full border border-rule-strong bg-paper p-1 shadow-paper">
+                  <ol className="flex items-center justify-between gap-0.5 rounded-full border border-rule-strong bg-paper p-1 shadow-paper sm:inline-flex sm:justify-start">
                     {VIEWS.map((view) => {
                       const active = route.view === view.id;
                       const done = progress[view.id];
@@ -144,14 +144,14 @@ function Shell() {
                             aria-current={active ? 'page' : undefined}
                             data-testid={`nav-${view.id}`}
                             className={cn(
-                              'flex h-8 items-center gap-1.5 rounded-full pr-3 pl-1.5 text-[13px] whitespace-nowrap no-underline transition-colors duration-200',
+                              'flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] whitespace-nowrap no-underline transition-colors duration-200 sm:pr-3 sm:pl-1.5',
                               active ? 'bg-ink font-semibold text-canvas' : 'text-ink-2 hover:bg-surface-soft hover:text-ink',
                             )}
                           >
                             <span
                               aria-hidden="true"
                               className={cn(
-                                'tabular flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold transition-colors duration-200',
+                                'tabular hidden h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold transition-colors duration-200 sm:flex',
                                 active ? 'bg-canvas text-ink' : done ? 'bg-sage-wash text-sage-deep' : 'bg-surface text-ink-2',
                               )}
                             >

@@ -67,6 +67,31 @@ export async function coachAttempt(input: {
 
 The caller would then run the result through `validateLiveCoachingResponse` with the criterion and source ids it sent, and fall back to scenario coaching on any failure.
 
+## The guide dock route
+
+The guide dock is the shortest path to a genuine call, because its live provider already exists. `LiveAskProvider` in `src/providers/ask.ts` is selected when `VITE_ASK_ENDPOINT` is an `https` address, and it is tested against a mocked route.
+
+The browser sends one POST with a JSON body:
+
+| Field      | Content                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| `question` | The visitor's text, cut to 600 characters                                                           |
+| `context`  | The current step, the seller profile and a few booleans about progress. All of it is synthetic.     |
+| `sources`  | The id, title and summary of every entry in the knowledge pack. These are the only citable sources. |
+
+The route must answer with `{ "paragraphs": string[], "sourceIds": string[] }`. The browser rejects the answer when there are no paragraphs or more than six, when a paragraph is empty or 1,200 characters or longer, or when any source id is not one it sent. A rejected or failed call falls back to the scripted answer and tells the visitor it did.
+
+What the route has to add, none of which exists yet:
+
+- the API key, held on the server and never sent to the browser
+- a system prompt that limits answers to the supplied sources and the synthetic account, and says to decline anything else
+- a spend limit and a per-visitor rate limit, since the site is public
+- an allowed-origin check, so other sites cannot use the route
+- a short output cap and a request timeout
+- no logging of question text beyond what abuse handling needs, stated in the About drawer
+
+`public/_headers` would also need the route's origin added to `connect-src`. When the route is live the dock's header changes to "Live answers from Claude" by itself, because the label comes from the active provider.
+
 ## Before claiming it
 
 Add the route, demonstrate one genuine grounded call end to end and keep a recording of it. Until then, the accurate description of Fieldwork is a working product prototype with simulated coaching.
