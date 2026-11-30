@@ -14,7 +14,7 @@ export const OBSERVATION_WINDOW: ObservationWindow = {
   days: 7,
 };
 
-export const SNAPSHOT_LABEL = 'Synthetic snapshot · 2026-11-23';
+export const SNAPSHOT_LABEL = 'Synthetic snapshot, 2026-11-23';
 
 export const ACCOUNT: AccountContext = {
   id: 'acct-meridian-works',

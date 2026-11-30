@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Check, ChevronDown, CircleDashed, Lock, RotateCcw } from 'lucide-react';
+import { ArrowRight, ChevronDown, RotateCcw } from 'lucide-react';
 import { ACCOUNT, CUSTOMER_CONSTRAINT, SELLER_PROFILES } from '../../fixtures/account';
 import { REHEARSAL_STEPS, REHEARSAL_STEP_ORDER, REVEAL_BRIDGE, SPONSOR_OPENING_LINE } from '../../fixtures/rehearsal';
 import { cn } from '../../lib/cn';
@@ -7,7 +7,6 @@ import { useAsyncValue } from '../../lib/hooks';
 import { hrefFor } from '../../lib/router';
 import { activeCoachingProvider } from '../../providers/coaching';
 import { chosenOption, currentStep, optionsFor, rubricTotal, scoreSellerRubric } from '../../rules/sellerRubric';
-import { evaluateSuggestions } from '../../rules/tailoring';
 import { PRIMARY_RECOMMENDATION_ID } from '../../state/reducer';
 import { useStore } from '../../state/store';
 import type { RehearsalOption, RehearsalStepId, SellerCriterionResult } from '../../types';
@@ -19,18 +18,26 @@ const SPONSOR_FIRST_NAME = ACCOUNT.sponsor.name.split(' ')[0];
 
 function SponsorLine({ children, testId }: { children: ReactNode; testId?: string }) {
   return (
-    <div className="flex animate-rise flex-col gap-1 pr-6 sm:pr-16" data-testid={testId}>
-      <p className="eyebrow">{ACCOUNT.sponsor.name} · scripted</p>
-      <div className="paper rounded-tl-none px-4 py-3 font-serif text-[16.5px] leading-snug">{children}</div>
+    <div className="flex animate-rise items-start gap-2.5 pr-6 sm:pr-16" data-testid={testId}>
+      <span
+        aria-hidden="true"
+        className="font-display mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-terracotta-wash text-[16px] text-terracotta-deep"
+      >
+        {SPONSOR_FIRST_NAME.charAt(0)}
+      </span>
+      <div className="rounded-2xl rounded-tl-sm border border-rule-strong bg-paper px-4 py-3 font-serif text-[16.5px] leading-snug">
+        <span className="sr-only">{ACCOUNT.sponsor.name} says, from the script: </span>
+        {children}
+      </div>
     </div>
   );
 }
 
 function SellerLine({ children }: { children: ReactNode }) {
   return (
-    <div className="flex animate-rise flex-col items-end gap-1 pl-6 sm:pl-16">
-      <p className="eyebrow">You</p>
-      <div className="rounded-md rounded-tr-none border border-ink bg-ink px-4 py-3 text-[14.5px] leading-relaxed text-canvas">
+    <div className="flex animate-rise justify-end pl-6 sm:pl-16">
+      <div className="rounded-2xl rounded-tr-sm bg-ink px-4 py-3 text-[14.5px] leading-relaxed text-canvas">
+        <span className="sr-only">You say: </span>
         {children}
       </div>
     </div>
@@ -84,7 +91,7 @@ function Chooser({ stepId, options, staleChoice, onConfirm }: ChooserProps) {
     >
       <legend className="float-left mb-3 w-full">
         <span className="eyebrow block">
-          Turn {step.turn} · {step.heading}
+          Turn {step.turn}, {step.heading.charAt(0).toLowerCase() + step.heading.slice(1)}
         </span>
         <span className="font-display mt-1 block text-[20px]">{step.prompt}</span>
       </legend>
@@ -202,7 +209,6 @@ export function RehearsalView() {
     constraintKnown: state.constraint !== null,
   });
   const total = rubricTotal(rubric);
-  const suggestions = evaluateSuggestions(state.program, state.dismissedSuggestions);
   const initial = state.decisions[PRIMARY_RECOMMENDATION_ID];
   const revealed = chosenOption(state.rehearsal, 'firstQuestion', profileId) !== null;
 
@@ -215,7 +221,7 @@ export function RehearsalView() {
     <div className="mx-auto max-w-[1180px] px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
       <header className="max-w-[820px]">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="eyebrow">Seller rehearsal</p>
+          <p className="eyebrow">Step 2</p>
           <Tag tone="outline">{coaching.label}</Tag>
         </div>
         <h1 className="font-display mt-3 text-[34px] sm:text-[44px]">Practise the conversation with {SPONSOR_FIRST_NAME}.</h1>
@@ -252,7 +258,7 @@ export function RehearsalView() {
             </p>
           )}
 
-          <p className="eyebrow border-b border-rule pb-2">Turn 1 · Open and ask</p>
+          <p className="eyebrow border-b border-rule pb-2">Turn 1, open and ask</p>
           <SponsorLine>{SPONSOR_OPENING_LINE}</SponsorLine>
 
           {REHEARSAL_STEP_ORDER.map((stepId) => {
@@ -262,7 +268,7 @@ export function RehearsalView() {
             const feedback = review.status === 'ready' ? review.value[stepId] : undefined;
             return (
               <div key={stepId} className="flex flex-col gap-5">
-                {stepId === 'followUp' && <p className="eyebrow border-b border-rule pt-3 pb-2">Turn 2 · Revise</p>}
+                {stepId === 'followUp' && <p className="eyebrow border-b border-rule pt-3 pb-2">Turn 2, revise</p>}
                 {option ? (
                   <>
                     <SellerLine>{option.text}</SellerLine>
@@ -283,20 +289,20 @@ export function RehearsalView() {
 
                 {stepId === 'firstQuestion' && option && (
                   <section
-                    className="animate-rise my-2 border-y border-rule-strong bg-paper px-5 py-6 shadow-[inset_4px_0_0_var(--color-terracotta)] sm:px-7"
+                    className="my-4 animate-reveal rounded-[24px] bg-ink px-6 py-8 text-canvas shadow-float sm:px-9 sm:py-10"
                     aria-labelledby="reveal-title"
                     data-testid="constraint-reveal"
                   >
-                    <p id="reveal-title" className="eyebrow text-terracotta-deep">
+                    <p id="reveal-title" className="text-[13.5px] font-semibold text-terracotta">
                       The customer changes the brief
                     </p>
-                    <blockquote className="font-display mt-3 text-[24px] leading-[1.22] sm:text-[28px]">
+                    <blockquote className="font-display mt-4 text-[28px] leading-[1.16] text-canvas sm:text-[38px]">
                       “{CUSTOMER_CONSTRAINT.quote}”
                     </blockquote>
-                    <p className="meta mt-3">
-                      {CUSTOMER_CONSTRAINT.speaker}, {ACCOUNT.sponsor.title} · synthetic sponsor statement
+                    <p className="mt-5 text-[13px] text-canvas/70">
+                      {CUSTOMER_CONSTRAINT.speaker}, {ACCOUNT.sponsor.title}. A synthetic sponsor statement.
                     </p>
-                    <p className="mt-3 text-[13.5px] text-ink-2">{REVEAL_BRIDGE[option.id]}</p>
+                    <p className="mt-4 border-t border-canvas/20 pt-4 text-[14.5px] text-canvas/85">{REVEAL_BRIDGE[option.id]}</p>
                   </section>
                 )}
               </div>
@@ -334,7 +340,7 @@ export function RehearsalView() {
             <div className="mt-2 border-t border-rule pt-5">
               <Field
                 label="In your own words: what changed in your thinking?"
-                aside={<Tag tone="outline">Optional · not automatically assessed</Tag>}
+                aside={<Tag tone="outline">Optional, not automatically assessed</Tag>}
                 hint="Kept for your own reflection and included in the JSON export. No rule reads it and it never affects a score."
               >
                 {(props) => (
@@ -373,63 +379,6 @@ export function RehearsalView() {
               Open a row to see what it cites.
             </p>
           </section>
-
-          <section>
-            <p className="eyebrow mb-2.5 border-b border-rule pb-2">Before and after</p>
-            <dl className="flex flex-col gap-3 text-[13.5px] leading-snug">
-              <div>
-                <dt className="flex items-center gap-1.5 font-semibold">
-                  {state.constraint && <Lock size={12} className="text-ink-2" aria-hidden="true" />}
-                  Initial recommendation
-                </dt>
-                <dd className="mt-0.5 text-ink-2" data-testid="initial-summary">
-                  {initial
-                    ? `${initial.decision === 'accept' ? 'Accepted' : initial.decision === 'adapt' ? 'Adapted' : 'Dismissed'} the suggested program for Marketing.`
-                    : 'Not captured.'}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-semibold">Customer constraint</dt>
-                <dd className="mt-0.5 text-ink-2">
-                  {state.constraint ? 'Unsupported product claims. Approval stays with the campaign owner.' : 'Not discovered yet.'}
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          {state.constraint && (
-            <section data-testid="rehearsal-suggestions">
-              <p className="eyebrow mb-1 border-b border-rule pb-2">Suggested program changes</p>
-              <ul className="flex flex-col">
-                {suggestions.map((s) => (
-                  <li key={s.id} className="flex items-start gap-2 border-t border-rule py-2 text-[13px] leading-snug first:border-t-0">
-                    {s.status === 'applied' ? (
-                      <Check size={14} className="mt-[2px] shrink-0 text-sage-deep" aria-hidden="true" />
-                    ) : (
-                      <CircleDashed size={14} className="mt-[2px] shrink-0 text-ink-2" aria-hidden="true" />
-                    )}
-                    <span>
-                      {s.title}
-                      <span className="text-ink-2">
-                        {' '}
-                        ·{' '}
-                        {s.status === 'applied'
-                          ? 'in the program'
-                          : s.status === 'dismissed'
-                            ? 'dismissed'
-                            : s.status === 'not-applicable'
-                              ? 'not applicable'
-                              : 'pending'}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-[12px] leading-snug text-ink-2">
-                Nothing is applied for you. Preview and accept each change in the studio.
-              </p>
-            </section>
-          )}
         </aside>
       </div>
     </div>

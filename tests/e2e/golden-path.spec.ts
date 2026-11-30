@@ -105,9 +105,9 @@ test.describe('golden path', () => {
     await expect(page.getByTestId('cohort-row-finance')).toContainText('Unavailable');
 
     /* Guidance is tailored to role, tenure and the live deal, and it starts from the seller's own work */
-    await expect(page.getByTestId('tailored-to')).toContainText('Role · Enterprise AE');
-    await expect(page.getByTestId('tailored-to')).toContainText('Tenure · 45 days in role');
-    await expect(page.getByTestId('tailored-to')).toContainText('Live deal · Adoption review, renewal June 2027');
+    await expect(page.getByTestId('tailored-to')).toContainText('Role: Enterprise AE');
+    await expect(page.getByTestId('tailored-to')).toContainText('Tenure: 45 days in role');
+    await expect(page.getByTestId('tailored-to')).toContainText('Live deal: Adoption review, renewal June 2027');
     await expect(page.getByTestId('flow-of-work')).toContainText('7 days before the review');
     const aeDealNote = await page.getByTestId('deal-note').textContent();
 
@@ -118,7 +118,7 @@ test.describe('golden path', () => {
     await page.getByRole('radio', { name: /Experienced CSM/ }).click();
     await expect(page.getByTestId('next-decision-title')).not.toHaveText(aeDecision!);
     await expect(page.getByTestId('next-decision-question')).toContainText('four-week pilot');
-    await expect(page.getByTestId('tailored-to')).toContainText('Tenure · 18 months in role');
+    await expect(page.getByTestId('tailored-to')).toContainText('Tenure: 18 months in role');
     expect(await page.getByTestId('deal-note').textContent()).not.toBe(aeDealNote);
     expect(await page.getByTestId('next-decision-question').textContent()).not.toBe(aeQuestion);
     expect(await page.getByTestId('next-decision-criteria').textContent()).not.toBe(aeCriteria);
@@ -385,7 +385,7 @@ test.describe('golden path', () => {
     await page.getByTestId('select-lesson-2').click();
     await page.getByTestId('field-practice').fill('Write a short poem about the workflow.');
     await expect(page.getByTestId('assessment-review')).toBeVisible();
-    await expect(page.getByTestId('lesson-lesson-2')).toContainText('Custom · assessment needs review');
+    await expect(page.getByTestId('lesson-lesson-2')).toContainText('Custom, assessment needs review');
 
     await page.getByTestId('switch-preview').click();
     await page.getByTestId('lesson-nav').getByText('Map a reviewable workflow').click();
@@ -607,6 +607,7 @@ test.describe('narrow screens @narrow', () => {
     await inspector.getByTestId('field-title').fill('Save the context');
     await inspector.getByTestId('inspector-close').click();
     await expect(page.getByTestId('lesson-lesson-1')).toContainText('Save the context');
+    await page.getByTestId('toggle-suggestions').click();
     await page.getByTestId('preview-s-claims').click();
     await page.getByTestId('proposal-apply').click();
     await expect(page.getByTestId('suggestion-s-claims')).toHaveAttribute('data-status', 'applied');

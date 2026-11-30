@@ -437,7 +437,7 @@ export function lessonsWithMappedCriteria(program: LearningProgram, criterionIds
 
 function assessmentLabel(lesson: Lesson): string {
   const base = rulesIdOf(lesson.assessment);
-  return lesson.assessment.status === 'custom-needs-review' ? `${base} · custom, needs review` : base;
+  return lesson.assessment.status === 'custom-needs-review' ? `${base}, custom, needs review` : base;
 }
 
 function criterionLabels(lesson: Lesson): Map<string, string> {

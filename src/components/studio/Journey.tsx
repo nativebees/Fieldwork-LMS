@@ -54,7 +54,7 @@ function PaletteItem({ template, finePointer, addLabel, onAdd }: PaletteItemProp
           {template.summary}
         </p>
         <p className="meta mt-1 text-[11px]">
-          {template.durationMin} min · {BLOCK_KIND_LABEL[template.leadKind]}
+          {template.durationMin} min, {BLOCK_KIND_LABEL[template.leadKind].toLowerCase()}
         </p>
       </div>
       <div className="flex items-center pr-1.5">
@@ -125,7 +125,7 @@ function ModuleHeader({ module, program, index }: { module: ProgramModule; progr
         <h3 className="font-display mt-0.5 text-[20px]">{module.title}</h3>
       </div>
       <p className="meta tabular pb-0.5">
-        {count} {count === 1 ? 'lesson' : 'lessons'} · {moduleMinutes(program, module.id)} min
+        {count} {count === 1 ? 'lesson' : 'lessons'}, {moduleMinutes(program, module.id)} min
       </p>
     </div>
   );
@@ -254,24 +254,21 @@ function LessonCard({ loc, selected, finePointer, dropHint, showEdit, onSelect, 
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 pl-[30px]">
               <span className="meta tabular">{lesson.durationMin} min</span>
-              <span className="meta" aria-hidden="true">
-                ·
-              </span>
               <span className="meta" data-testid={`rules-${lesson.id}`}>
                 {rulesIdOf(lesson.assessment)}
               </span>
               {lesson.revisedFor === 'customer-constraint' && (
                 <Tag tone="terracotta" title="Changed because of what the customer said">
-                  Revised · customer constraint
+                  Revised for the customer’s constraint
                 </Tag>
               )}
               {lesson.assessment.status === 'custom-needs-review' && (
                 <Tag tone="ochre">
                   <CircleAlert size={11} aria-hidden="true" />
-                  Custom · assessment needs review
+                  Custom, assessment needs review
                 </Tag>
               )}
-              {lesson.objectiveReview === 'needs-review' && <Tag tone="ochre">Objective changed · check alignment</Tag>}
+              {lesson.objectiveReview === 'needs-review' && <Tag tone="ochre">Objective changed, check alignment</Tag>}
               {sourceReview && <Tag tone="ochre">Source needs review</Tag>}
               {missing.map((m) => (
                 <Tag key={m.key} tone="terracotta">

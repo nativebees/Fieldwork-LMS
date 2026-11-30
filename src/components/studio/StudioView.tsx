@@ -194,12 +194,12 @@ export function StudioView() {
     <div className="mx-auto max-w-[1440px] px-4 pt-7 pb-16 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <p className="eyebrow">Program studio · seller view</p>
+          <p className="eyebrow">Step 3, the seller’s view</p>
           <h1 className="font-display mt-2 text-[30px] sm:text-[36px]" data-testid="studio-title">
             {program.title || 'Untitled program'}
           </h1>
           <p className="meta tabular mt-2" data-testid="studio-meta">
-            {plural(lessons.length, 'lesson')} · {totalMinutes(program)} min · {program.modules.length} modules
+            {plural(lessons.length, 'lesson')}, {totalMinutes(program)} min, {program.modules.length} modules
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

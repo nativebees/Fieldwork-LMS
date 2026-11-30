@@ -28,9 +28,9 @@ function StatusIcon({ status }: { status: LessonStatus }) {
 }
 
 function statusLine(p: LessonProgress): string {
-  if (p.status === 'needs-review') return p.attempted ? 'Attempted · not scored yet' : STATUS_COPY['needs-review'];
+  if (p.status === 'needs-review') return p.attempted ? 'Attempted, not scored yet' : STATUS_COPY['needs-review'];
   if (!p.attempted) return STATUS_COPY['not-started'];
-  return `Attempted · ${p.demonstrated} of ${p.criteria.length} criteria`;
+  return `Attempted, ${p.demonstrated} of ${p.criteria.length} criteria`;
 }
 
 const BLOCK_STYLE: Record<BlockKind, string> = {
@@ -156,7 +156,7 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
           {!focusMode && (
             <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
               <div className="min-w-0">
-                <p className="eyebrow">Customer preview · what the learner sees</p>
+                <p className="eyebrow">What the learner sees</p>
                 <p className="mt-2 max-w-[64ch] text-[13.5px] leading-snug text-ink-2">
                   This is the program from the studio, rendered from the same state. Seller notes, CRM context and account figures are left
                   out.
@@ -175,7 +175,7 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
             {!focusMode && (
               <div className="border-b border-rule px-5 py-6 sm:px-8">
                 <p className="meta">
-                  {plural(total, 'lesson')} · about {totalMinutes(program)} minutes
+                  {plural(total, 'lesson')}, about {totalMinutes(program)} minutes
                 </p>
                 <h1 className="font-display mt-2 text-[30px] sm:text-[38px]" data-testid="preview-program-title">
                   {program.title || 'Untitled program'}
@@ -206,7 +206,7 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
                     {program.modules.map((module, mi) => (
                       <div key={module.id} className="mb-5 last:mb-0">
                         <p className="eyebrow mb-2">
-                          Module {mi + 1} · {module.title}
+                          Module {mi + 1}, {module.title}
                         </p>
                         {module.lessonIds.length === 0 && <p className="text-[12.5px] text-ink-2">No lessons.</p>}
                         <ol className="flex flex-col gap-0.5">
@@ -239,7 +239,7 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
                                       {loc.lesson.title || 'Untitled lesson'}
                                     </span>
                                     <span className="mt-0.5 block text-[11.5px] text-ink-2">
-                                      {loc.lesson.durationMin} min · {statusLine(p)}
+                                      {loc.lesson.durationMin} min, {statusLine(p).charAt(0).toLowerCase() + statusLine(p).slice(1)}
                                     </span>
                                   </span>
                                 </a>
@@ -261,7 +261,7 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
                 data-testid="preview-lesson"
               >
                 <p className="meta tabular">
-                  Lesson {position} of {total} · {lesson.durationMin} min
+                  Lesson {position} of {total}, {lesson.durationMin} min
                 </p>
                 <h2 id="lesson-title" className="font-display mt-2 text-[28px] sm:text-[34px]" data-testid="preview-lesson-title">
                   {lesson.title || 'Untitled lesson'}

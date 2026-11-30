@@ -46,7 +46,7 @@ function SegmentedBar({ cohort }: { cohort: Cohort }) {
         className="pointer-events-none absolute top-full left-0 z-20 hidden w-max max-w-[300px] rounded-md border border-rule-strong bg-paper px-3 py-2 shadow-lift group-hover:block group-focus-visible:block"
       >
         <p className="eyebrow mb-1.5">
-          {cohort.department} · {cohort.assigned} assigned seats
+          {cohort.department}, {cohort.assigned} assigned seats
         </p>
         <ul className="flex flex-col gap-1">
           {parts.map((s) => (

@@ -58,7 +58,7 @@ function Shell() {
   // Keep the document title, scroll position and focus predictable on navigation.
   const firstRender = useRef(true);
   useEffect(() => {
-    document.title = `${VIEW_TITLE[route.view]} · Fieldwork`;
+    document.title = `${VIEW_TITLE[route.view]} | Fieldwork`;
     if (firstRender.current) {
       firstRender.current = false;
       startAnalytics();
@@ -304,7 +304,7 @@ function SaveIndicator({ mode, savedAt }: { mode: 'local' | 'memory'; savedAt: s
   }
   return (
     <span className="meta text-[11px]" data-testid="save-status">
-      {savedAt ? `Saved in this browser · ${formatTime(savedAt)}` : 'Changes save in this browser'}
+      {savedAt ? `Saved in this browser at ${formatTime(savedAt)}` : 'Changes save in this browser'}
     </span>
   );
 }

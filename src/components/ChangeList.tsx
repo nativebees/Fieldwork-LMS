@@ -236,21 +236,21 @@ function CompactChange({ change }: { change: ProgramChange }) {
           <span className="sr-only"> replaced by </span>
           <ArrowRight size={12} className="mx-1.5 inline text-ink-2" aria-hidden="true" />
           <span className="font-semibold">{change.after}</span>
-          <span className="text-ink-2"> · {change.where}</span>
+          <span className="text-ink-2">, {change.where}</span>
         </p>
       );
     case 'lesson-added':
       return (
         <p className="text-[13.5px] leading-snug">
           {lead}Added <span className="font-semibold">{change.title}</span>
-          <span className="text-ink-2"> · {change.where}</span>
+          <span className="text-ink-2">, {change.where}</span>
         </p>
       );
     case 'lesson-removed':
       return (
         <p className="text-[13.5px] leading-snug">
           {lead}Removed <span className="font-semibold">{change.title}</span>
-          <span className="text-ink-2"> · was {change.where}</span>
+          <span className="text-ink-2">, was {change.where}</span>
         </p>
       );
     case 'lesson-moved':
@@ -259,7 +259,7 @@ function CompactChange({ change }: { change: ProgramChange }) {
           {lead}Moved <span className="font-semibold">{change.title}</span>
           <span className="text-ink-2">
             {' '}
-            · from {change.from} to {change.to}
+            , from {change.from} to {change.to}
           </span>
         </p>
       );
@@ -267,7 +267,7 @@ function CompactChange({ change }: { change: ProgramChange }) {
       return (
         <div className="text-[13.5px] leading-snug">
           {lead}Edited <span className="font-semibold">{change.title}</span>
-          <span className="text-ink-2"> · {change.fields.map((f) => f.field.toLowerCase()).join(', ')}</span>
+          <span className="text-ink-2">, {change.fields.map((f) => f.field.toLowerCase()).join(', ')}</span>
           <Wording change={change} />
         </div>
       );
@@ -278,9 +278,9 @@ function CompactChange({ change }: { change: ProgramChange }) {
           <span className="font-semibold">{change.title}</span> is now scored by <span className="meta text-ink">{change.after}</span>
           <span className="text-ink-2">
             {' '}
-            · was <span className="meta">{change.before}</span>
-            {change.criteriaAdded.length > 0 && ` · ${change.criteriaAdded.length} criteria added`}
-            {change.criteriaRemoved.length > 0 && ` · ${change.criteriaRemoved.length} removed`}
+            , was <span className="meta">{change.before}</span>
+            {change.criteriaAdded.length > 0 && `, ${change.criteriaAdded.length} criteria added`}
+            {change.criteriaRemoved.length > 0 && `, ${change.criteriaRemoved.length} removed`}
           </span>
           {(change.criteriaAdded.length > 0 || change.criteriaRemoved.length > 0) && <Wording change={change} label="Show criteria" />}
         </div>
