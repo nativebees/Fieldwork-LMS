@@ -77,7 +77,7 @@ function LessonInspector({ lesson, onPropose, onDuplicate, onRemove, onClose }: 
           <h2 className="eyebrow">Lesson inspector</h2>
           {loc && (
             <p className="meta mt-1">
-              Lesson {loc.position} of {loc.total} · {loc.module.title}
+              Lesson {loc.position} of {loc.total}, {loc.module.title}
             </p>
           )}
         </div>
@@ -262,16 +262,16 @@ function LessonInspector({ lesson, onPropose, onDuplicate, onRemove, onClose }: 
         title="Assessment"
         aside={
           custom ? (
-            <Tag tone="ochre">Custom · needs review</Tag>
+            <Tag tone="ochre">Custom, needs review</Tag>
           ) : lesson.assessment.reviewedAt ? (
-            <Tag tone="sage">Mapped · reviewed</Tag>
+            <Tag tone="sage">Mapped and reviewed</Tag>
           ) : (
             <Tag tone="sage">Mapped</Tag>
           )
         }
       >
         <p className="meta" data-testid="inspector-rules">
-          {rulesIdOf(lesson.assessment)} · {assessment.title}
+          {rulesIdOf(lesson.assessment)}, {assessment.title}
         </p>
         {custom ? (
           <div

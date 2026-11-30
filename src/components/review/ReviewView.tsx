@@ -217,7 +217,7 @@ export function ReviewView() {
             </p>
             {initial.note && <p className="mt-2 font-serif text-[15.5px] italic">“{initial.note}”</p>}
             <p className="meta mt-2">
-              Recorded as {SELLER_PROFILES[initial.sellerProfileId].role} · {formatTime(initial.at)}
+              Recorded as {SELLER_PROFILES[initial.sellerProfileId].role} at {formatTime(initial.at)}
             </p>
           </>
         ) : (
@@ -241,7 +241,7 @@ export function ReviewView() {
               “{CUSTOMER_CONSTRAINT.quote}”
             </blockquote>
             <p className="meta mt-2">
-              {CUSTOMER_CONSTRAINT.speaker} · synthetic sponsor statement · heard at {formatTime(state.constraint.revealedAt)}
+              {CUSTOMER_CONSTRAINT.speaker}, synthetic sponsor statement, heard at {formatTime(state.constraint.revealedAt)}
             </p>
             {(followUp || intervention) && (
               <dl className="mt-4 flex flex-col gap-2 text-[14px] leading-relaxed">
@@ -317,7 +317,7 @@ export function ReviewView() {
         <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
           <div data-testid="review-seller">
             <div className="flex items-end justify-between gap-3 border-b border-rule pb-2">
-              <p className="eyebrow">Seller practice · {profile.shortRole}</p>
+              <p className="eyebrow">Seller practice, {profile.shortRole}</p>
               <p className="tabular text-[13px] text-ink-2" data-testid="review-seller-total">
                 <span className="text-[18px] font-semibold text-ink">{total.points}</span> / {total.max}
               </p>
@@ -355,7 +355,7 @@ export function ReviewView() {
 
           <div data-testid="review-learner">
             <div className="flex items-end justify-between gap-3 border-b border-rule pb-2">
-              <p className="eyebrow">Learner task · customer preview</p>
+              <p className="eyebrow">Learner task in the customer preview</p>
               <p className="tabular text-[13px] text-ink-2" data-testid="review-learner-total">
                 <span className="text-[18px] font-semibold text-ink">{progress.criteriaDemonstrated}</span> / {progress.criteriaTotal}{' '}
                 criteria
@@ -373,7 +373,7 @@ export function ReviewView() {
                   <li key={lesson.id} className="border-t border-rule py-3 first:border-t-0">
                     <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-[14px] font-semibold">
                       {lesson.title}
-                      <span className="meta font-normal">{p.scorable ? version.rulesId : 'custom · assessment needs review'}</span>
+                      <span className="meta font-normal">{p.scorable ? version.rulesId : 'custom, assessment needs review'}</span>
                     </p>
                     {p.scorable ? (
                       <ul className="mt-1 flex flex-col gap-0.5">
@@ -397,7 +397,7 @@ export function ReviewView() {
                     <p className="meta mt-1">
                       {p.current.length + p.earlier.length === 0
                         ? 'No attempts'
-                        : `${plural(p.current.length, 'attempt')} on this version${p.earlier.length > 0 ? ` · ${p.earlier.length} earlier or unscored, not counted` : ''}`}
+                        : `${plural(p.current.length, 'attempt')} on this version${p.earlier.length > 0 ? `. ${p.earlier.length} earlier or unscored, not counted` : ''}`}
                     </p>
                   </li>
                 );

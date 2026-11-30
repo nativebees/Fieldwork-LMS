@@ -447,7 +447,7 @@ function ScoredExercise({ lesson, progress, onRecord }: Omit<Props, 'onUnscored'
                     </span>
                   )}
                   {!counted && (
-                    <Tag tone="outline">{a.scored ? 'Earlier version · not counted toward current criteria' : 'Unscored practice'}</Tag>
+                    <Tag tone="outline">{a.scored ? 'Earlier version, not counted toward current criteria' : 'Unscored practice'}</Tag>
                   )}
                 </li>
               );

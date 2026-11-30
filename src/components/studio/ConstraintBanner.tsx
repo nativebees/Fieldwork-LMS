@@ -1,4 +1,5 @@
-import { ArrowRight, Check, CircleDashed, Undo2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Check, ChevronDown, CircleDashed, Undo2 } from 'lucide-react';
 import { CUSTOMER_CONSTRAINT } from '../../fixtures/account';
 import { cn } from '../../lib/cn';
 import { hrefFor } from '../../lib/router';
@@ -6,6 +7,7 @@ import { explainChanges } from '../../rules/export';
 import { SUGGESTION_ORDER, evaluateSuggestions, proposeSuggestions, type ProposalResult } from '../../rules/tailoring';
 import { useStore } from '../../state/store';
 import { ChangeGroups } from '../ChangeList';
+import { Collapse } from '../ui/motion';
 import { Button, LinkButton, Tag } from '../ui/primitives';
 
 /**
@@ -19,6 +21,8 @@ export function ConstraintBanner({ onPropose }: { onPropose: (result: ProposalRe
   const pending = suggestions.filter((s) => s.status === 'pending');
   const applied = suggestions.filter((s) => s.status === 'applied');
   const changes = explainChanges(state);
+  const applicable = suggestions.filter((s) => s.status !== 'not-applicable').length;
+  const [listOpen, setListOpen] = useState(false);
 
   return (
     <section
@@ -26,23 +30,36 @@ export function ConstraintBanner({ onPropose }: { onPropose: (result: ProposalRe
       aria-labelledby="constraint-title"
       data-testid="constraint-banner"
     >
-      <div className="grid gap-x-8 gap-y-4 px-5 py-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid items-center gap-x-10 gap-y-5 px-6 py-6 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div>
-          <p id="constraint-title" className="eyebrow text-terracotta-deep">
+          <p id="constraint-title" className="text-[13px] font-semibold text-terracotta-deep">
             The customer changed the brief
           </p>
-          <blockquote className="font-display mt-2 text-[19px] leading-snug">“{CUSTOMER_CONSTRAINT.quote}”</blockquote>
-          <p className="meta mt-2">{CUSTOMER_CONSTRAINT.speaker} · synthetic sponsor statement</p>
+          <blockquote className="font-display mt-2 text-[22px] leading-[1.22] sm:text-[26px]">“{CUSTOMER_CONSTRAINT.quote}”</blockquote>
+          <p className="mt-2 text-[12.5px] text-ink-2">{CUSTOMER_CONSTRAINT.speaker}, synthetic sponsor statement</p>
         </div>
 
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2">
-            <p className="eyebrow">
-              Suggested changes · {applied.length} of {suggestions.filter((s) => s.status !== 'not-applicable').length} in the program
-            </p>
+          <p className="text-[15px] leading-relaxed" data-testid="suggestion-summary">
+            {pending.length > 0 ? (
+              <>
+                <span className="font-semibold">
+                  {pending.length} suggested {pending.length === 1 ? 'change' : 'changes'}
+                </span>{' '}
+                would bring the plan in line with what she said. You see each one before anything is applied.
+              </>
+            ) : (
+              <>
+                <span className="font-semibold">
+                  {applied.length} of {applicable} suggested changes
+                </span>{' '}
+                are in the program.
+              </>
+            )}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             {pending.length > 1 && (
               <Button
-                size="sm"
                 variant="accent"
                 data-testid="preview-all-suggestions"
                 onClick={() => onPropose(proposeSuggestions(state.program, SUGGESTION_ORDER, state.dismissedSuggestions, state.counter))}
@@ -50,7 +67,16 @@ export function ConstraintBanner({ onPropose }: { onPropose: (result: ProposalRe
                 Preview all {pending.length}
               </Button>
             )}
+            <Button variant="ghost" aria-expanded={listOpen} onClick={() => setListOpen((v) => !v)} data-testid="toggle-suggestions">
+              {listOpen ? 'Hide each change' : 'See each change'}
+              <ChevronDown size={15} className={cn('transition-transform duration-300', listOpen && 'rotate-180')} aria-hidden="true" />
+            </Button>
           </div>
+        </div>
+      </div>
+
+      <Collapse open={listOpen}>
+        <div className="border-t border-rule px-6 py-3 sm:px-8">
           <ul className="flex flex-col">
             {suggestions.map((s) => (
               <li
@@ -114,7 +140,7 @@ export function ConstraintBanner({ onPropose }: { onPropose: (result: ProposalRe
             ))}
           </ul>
         </div>
-      </div>
+      </Collapse>
 
       {changes.length > 0 && (
         <details className="group border-t border-rule bg-surface-soft" data-testid="what-changed">

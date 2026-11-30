@@ -46,11 +46,19 @@ Controls are fully rounded. Working surfaces use a 16 to 20px radius, and the tw
 
 Small labels are sentence case in the sans face. The first build used uppercase tracked labels and middle-dot meta lines everywhere, and they made every section look the same.
 
+## The one loud moment
+
+Boldness is spent in one place. When the sponsor says what the real problem is, the rehearsal shows her words in a large serif on a full ink panel, the only dark block of that size in the journey. Everything around it stays quiet so the turn in the story is the thing a visitor remembers. The same quote reappears smaller on the Build and Prove pages, on paper, as a reference and no longer as an event.
+
+Sponsor and seller lines read as a conversation: a small initial for the sponsor, a dark bubble for the seller, and no repeated speaker label above each line. Screen readers still hear who is speaking.
+
 ## Progressive pages
 
 The first build showed everything at once. Now each page starts with its first decision and reveals the next part when the visitor acts.
 
 On the Signal page the order is: the Smart Report alone, then "Read it like a seller" once the standout workstream is opened, then the conversation plan once the visitor asks for it, then the route to the rehearsal once a call is recorded. The wider usage analytics and the two other signals sit in a closed section at the foot of the page. A visitor who has already recorded a call sees every stage on return, so nothing is hidden from someone coming back.
+
+On the Build page the customer's constraint sits above the journey with one primary action, "Preview all", and the individual suggestions fold away behind "See each change". The rehearsal's side rail holds the five criteria and nothing else.
 
 On the Prove page the story stays open (initial call, constraint, revision, export) and the three evidence sections collapse to a one-line reading each. The statement that adoption figures are unchanged stays visible whether or not its section is open.
 

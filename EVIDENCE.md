@@ -6,7 +6,7 @@ What in Fieldwork is synthetic, what is scripted, what is optional and off, and 
 
 Meridian Works does not exist. The account, the sponsor, the call note, the usage records, the campaign drafts, the source lists and every number were invented for this demo. None of it comes from a real customer or from the author's employment history.
 
-The usage snapshot is 200 member records in `src/fixtures/members.ts` for the window 2026-11-16 through 2026-11-22 (UTC), labeled "Synthetic snapshot · 2026-11-23". Every count on screen is derived from those records by pure functions.
+The usage snapshot is 200 member records in `src/fixtures/members.ts` for the window 2026-11-16 through 2026-11-22 (UTC), labeled "Synthetic snapshot, 2026-11-23". Every count on screen is derived from those records by pure functions.
 
 | Population           | Assigned |    Active |
 | -------------------- | -------: | --------: |
@@ -33,7 +33,7 @@ The report covers 2026-10-26 to 2026-11-22 and the usage snapshot covers 2026-11
 
 Fieldwork was built with Claude Code. It does not call Claude at runtime. Those are different claims, and only the first is true of this build.
 
-Everything that looks like coaching is deterministic and bundled with the app: the guidance on the account page, the sponsor's replies, the coaching notes, Pip's messages, the suggested program changes and the three tailoring actions. The same inputs always produce the same output. Changes are labeled "Scenario transformation · deterministic rules, not model output" in the preview.
+Everything that looks like coaching is deterministic and bundled with the app: the guidance on the account page, the sponsor's replies, the coaching notes, Pip's messages, the suggested program changes and the three tailoring actions. The same inputs always produce the same output. Changes are labeled "Scenario transformation: deterministic rules, not model output" in the preview.
 
 The guide dock is scripted too. `ScenarioAskProvider` matches a question to one of fifteen reviewed answers by keyword and never generates text. When nothing matches it says so. Its header reads "Scripted answers", and nothing typed in it leaves the browser or is stored.
 

@@ -43,7 +43,7 @@ export function ProposalDialog({ proposal, program, onApply, onCancel }: Props) 
               <Tag tone={proposal.kind === 'constraint' ? 'terracotta' : 'neutral'}>
                 {proposal.kind === 'constraint' ? 'From the customer’s constraint' : 'Tailoring'}
               </Tag>
-              <Tag tone="outline">Scenario transformation · deterministic rules, not model output</Tag>
+              <Tag tone="outline">Scenario transformation: deterministic rules, not model output</Tag>
             </div>
             <p className="text-[14px] leading-relaxed">{proposal.reason}</p>
           </div>

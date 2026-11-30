@@ -53,13 +53,13 @@ function ConversationPlan({ hypothesis, onOpenEvidence }: { hypothesis: Learning
       >
         <dt className="mr-1 text-[13px] text-ink-2">Tailored to</dt>
         <dd>
-          <Tag tone="neutral">Role · {seller.shortRole}</Tag>
+          <Tag tone="neutral">Role: {seller.shortRole}</Tag>
         </dd>
         <dd>
-          <Tag tone="neutral">Tenure · {seller.tenureLabel}</Tag>
+          <Tag tone="neutral">Tenure: {seller.tenureLabel}</Tag>
         </dd>
         <dd>
-          <Tag tone="neutral">Live deal · {ACCOUNT.crm.dealLabel}</Tag>
+          <Tag tone="neutral">Live deal: {ACCOUNT.crm.dealLabel}</Tag>
         </dd>
         <dd>
           <Tag tone="outline">{coaching.label}</Tag>

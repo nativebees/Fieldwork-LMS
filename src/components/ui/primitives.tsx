@@ -291,14 +291,14 @@ export function SourceLine({ sourceId, compact = false }: { sourceId: string; co
         {needsReview ? (
           <Tag tone="ochre">
             <CircleAlert size={11} aria-hidden="true" />
-            Needs review · no review date
+            Needs review, no review date
           </Tag>
         ) : (
           <Tag tone="outline">Checked {source.checkedOn}</Tag>
         )}
       </div>
       <p className="meta">
-        {SOURCE_KIND_LABEL[source.kind]} · {source.publisher}
+        {SOURCE_KIND_LABEL[source.kind]}, {source.publisher}
       </p>
       {!compact && <p className="leading-snug text-ink-2">{source.summary}</p>}
       {(needsReview || !compact) && source.reviewNote && <p className="leading-snug text-ink-2 italic">{source.reviewNote}</p>}

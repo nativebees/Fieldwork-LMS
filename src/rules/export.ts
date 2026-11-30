@@ -304,7 +304,7 @@ export function buildMarkdownBrief(ctx: ExportContext): string {
   const push = (...l: string[]) => lines.push(...l);
 
   push(`# ${program.title}`, '');
-  push(`Customer brief for ${ACCOUNT.name} · prepared ${formatDate(ctx.exportedAt)}`, '');
+  push(`Customer brief for ${ACCOUNT.name}, prepared ${formatDate(ctx.exportedAt)}`, '');
   push(
     '> Demo document. Meridian Works and every figure here are synthetic. This file was downloaded locally. Nothing has been sent, assigned or enrolled.',
     '',

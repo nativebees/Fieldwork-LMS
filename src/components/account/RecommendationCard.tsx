@@ -127,7 +127,7 @@ export function RecommendationCard({ hypothesis, onOpenEvidence, decisionOnly = 
             <DefRow term="Observed">
               <p>{hypothesis.signal}</p>
               <p className="meta mt-1">
-                {formatDateRange(OBSERVATION_WINDOW.start, OBSERVATION_WINDOW.end)} UTC · {SNAPSHOT_LABEL}
+                {formatDateRange(OBSERVATION_WINDOW.start, OBSERVATION_WINDOW.end)} UTC. {SNAPSHOT_LABEL}
               </p>
             </DefRow>
             <DefRow term={hasHypothesis ? 'Hypothesis' : 'Reading'}>
