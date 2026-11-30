@@ -24,9 +24,11 @@ The application, tests and documentation in this repository were written by Clau
 
 Sean has not yet reviewed or edited that copy. Anything he rewrites should be noted here.
 
+Version 0.2 was built by Claude Code on 2026-11-30 from Sean's review of the hosted build. Sean set the direction: a clean welcome banner, Smart Reports as the grounding feature, progressive pages, a better mascot, subtle motion, a standing prompt box and visit analytics, with four reference sites for the visual feel. Claude Code wrote the welcome page, the synthetic Smart Report and its copy, the guide dock and its fifteen answers, and the redrawn Pip, using the frontend-design plugin's guidance. Two requests were not carried out as asked, and `DECISIONS.md` rows 33 and 34 say why: the Claude logo was not used, and the prompt box does not call Claude yet.
+
 ## Testing
 
-Automated tests were run on 2026-11-25 in the build environment. The results are in `EVIDENCE.md`: 87 unit tests and 9 browser tests passing, including an axe-core accessibility check.
+Automated tests were last run on 2026-11-30 in the build environment. The results are in `EVIDENCE.md`: 119 unit tests and 11 browser tests passing, including an axe-core accessibility check.
 
 No person has tested the application. No screen reader, Safari, Firefox or physical touch device was used.
 

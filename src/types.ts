@@ -145,12 +145,73 @@ export interface LearningNeedHypothesis {
   sourceIds: string[];
 }
 
+/* A synthetic report shaped like the documented Smart reports feature (Analytics > Smart reports). */
+
+export interface SmartReportWorkstream {
+  id: string;
+  label: string;
+  sessions: number;
+  /** Spend at list price, in US dollars. */
+  spendUsd: number;
+}
+
+export interface SmartReportSession {
+  id: string;
+  /** One-paragraph summary. Attribution is off, so no person is named. */
+  summary: string;
+  product: string;
+  date: ISODate;
+  outputType: string;
+  costUsd: number;
+}
+
+export interface SmartReportCount {
+  id: string;
+  label: string;
+  sessions: number;
+  note?: string;
+}
+
+export interface SmartReportRecommendation {
+  id: string;
+  title: string;
+  basis: string;
+  workstreamId?: string;
+}
+
+export interface SmartReport {
+  id: string;
+  synthetic: true;
+  title: string;
+  scope: { kind: 'department'; name: Department };
+  products: string[];
+  period: { start: ISODate; end: ISODate; days: number };
+  generatedOn: ISODate;
+  sharedBy: { name: string; role: string };
+  /** Org-level attribution setting. When off, drilldowns show "User". */
+  attribution: 'off' | 'on';
+  workstreams: SmartReportWorkstream[];
+  deliverables: Array<{ id: string; label: string; count: number }>;
+  outcomes: SmartReportCount[];
+  painPoints: SmartReportCount[];
+  inefficiencies: { sessions: number; spendUsd: number };
+  recommendations: SmartReportRecommendation[];
+  /** Drilldown for the workstream the scenario follows. */
+  focus: {
+    workstreamId: string;
+    outcomes: SmartReportCount[];
+    painPoints: SmartReportCount[];
+    sessions: SmartReportSession[];
+  };
+}
+
 export interface AnalyticsSnapshot {
   providerId: string;
   providerLabel: string;
   synthetic: boolean;
   window: ObservationWindow;
   members: MemberRecord[];
+  smartReport: SmartReport;
 }
 
 export type SourceKind = 'official' | 'synthetic-sponsor' | 'synthetic-customer' | 'synthetic-analytics' | 'unreviewed-note';

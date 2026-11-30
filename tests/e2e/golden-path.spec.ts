@@ -7,10 +7,18 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * revise the program, complete practice as the learner, review and export.
  */
 
-async function openDemo(page: Page, path = '/') {
+async function openDemo(page: Page, path = '/#/account') {
   await page.goto(path);
   await page.evaluate(() => window.localStorage.clear());
   await page.goto(path);
+}
+
+/** Step 1 is staged: open the standout workstream, then ask for the conversation plan. */
+async function planConversation(page: Page) {
+  await page.getByTestId('ws-campaign-briefs').click();
+  await expect(page.getByTestId('stage-read')).toBeVisible();
+  await page.getByTestId('plan-conversation').click();
+  await expect(page.getByTestId('next-decision')).toBeVisible();
 }
 
 /** Real pointer drag. dnd-kit needs intermediate moves before it activates. */
@@ -62,6 +70,32 @@ test.describe('golden path', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make the next customer conversation useful.');
     await expect(page.getByText('Demo · synthetic customer data')).toBeVisible();
     await expect(page.getByText('Scenario coaching').first()).toBeVisible();
+
+    /* The page opens on the Smart Report alone. Each further part waits for an action. */
+    const report = page.getByTestId('smart-report');
+    await expect(report).toContainText('Synthetic report, modeled on the real feature');
+    await expect(report).toContainText('1,840');
+    await expect(page.getByTestId('smart-report-scope')).toContainText('attribution to individuals off');
+    await expect(page.getByTestId('stage-read')).toHaveCount(0);
+    await expect(page.getByTestId('next-decision')).toHaveCount(0);
+    await expect(page.getByTestId('go-rehearsal')).toHaveCount(0);
+    await page.getByTestId('report-tab-recommendations').click();
+    await expect(report).toContainText('shared skill');
+    await page.getByTestId('report-tab-workstreams').click();
+    await page.getByTestId('ws-launch-copy').click();
+    await expect(page.getByTestId('ws-drilldown')).toContainText('This demo follows one workstream in depth');
+    await expect(page.getByTestId('stage-read')).toHaveCount(0);
+    await page.getByTestId('ws-campaign-briefs').click();
+    await expect(page.getByTestId('ws-drilldown')).toContainText('each session shows “User”');
+    await expect(page.getByTestId('stage-read')).toContainText('570 of 1,840');
+    await expect(page.getByTestId('stage-read')).toContainText('44 of 64');
+    await expect(page.getByTestId('next-decision')).toHaveCount(0);
+    await page.getByTestId('plan-conversation').click();
+    await expect(page.getByTestId('next-decision')).toBeVisible();
+    await expect(page.getByTestId('go-rehearsal')).toHaveCount(0);
+
+    /* The wider usage analytics stay one click away */
+    await page.getByTestId('rest-toggle').click();
     await expect(page.getByTestId('org-summary')).toContainText('156 of 200');
     await expect(page.getByTestId('org-summary')).toContainText('78%');
     await expect(page.getByTestId('cohort-row-marketing')).toContainText('64 of 80');
@@ -281,6 +315,8 @@ test.describe('golden path', () => {
     await expect(page.getByTestId('review-changes')).toContainText('Check claims before handoff');
     await expect(page.getByTestId('review-changes')).toContainText('Customer constraint');
     // Now that the program reflects the constraint, the two program-based criteria score.
+    for (const part of ['review-practice', 'review-followup', 'review-impact']) await page.getByTestId(`${part}-toggle`).click();
+    await expect(page.getByTestId('review-practice')).toContainText('Seller practice scored 10 of 10');
     await expect(page.getByTestId('review-seller-total')).toHaveText('10 / 10');
     await expect(page.getByTestId('review-learner-total')).toContainText('8 / 10 criteria');
     await expect(page.getByTestId('review-followup')).toContainText('Proposed, not measured');
@@ -329,7 +365,7 @@ test.describe('golden path', () => {
     /* Reset returns to the default demo */
     await page.getByTestId('open-reset').click();
     await page.getByTestId('reset-everything').click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make the next customer conversation useful.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn a Smart Report into the next conversation worth having.');
     await page.getByTestId('nav-studio').click();
     await expect(page.getByTestId('studio-title')).toHaveText('Reusable campaign briefs');
     expect(await lessonTitles(page)).toEqual([
@@ -433,7 +469,7 @@ test.describe('golden path', () => {
   });
 
   test('unavailable analytics shows an honest empty state and the studio still works', async ({ page }) => {
-    await page.goto('/?simulate=analytics-unavailable');
+    await page.goto('/?simulate=analytics-unavailable#/account');
     await expect(page.getByTestId('account-unavailable')).toContainText('The account evidence is unavailable.');
     await expect(page.getByTestId('account-unavailable')).toContainText('an unavailable value is not a zero');
     await page.goto('/?simulate=analytics-unavailable#/studio');
@@ -450,8 +486,9 @@ test.describe('golden path', () => {
         },
       });
     });
-    await page.goto('/');
+    await page.goto('/#/account');
     await expect(page.getByTestId('save-status')).toContainText('Not saved to this browser');
+    await planConversation(page);
     await page.getByTestId('decision-accept-hyp-marketing').click();
     await expect(page.getByTestId('decision-recorded-hyp-marketing')).toBeVisible();
   });
@@ -468,6 +505,9 @@ test.describe('golden path', () => {
     await expect(about.getByTestId('role-fit')).toContainText('No model tailors anything at runtime');
     await expect(about.getByTestId('standards')).toContainText('An unavailable value is never shown as zero.');
     await expect(about.getByTestId('source-src-role')).toContainText('Head of Enablement Experience & Innovation');
+    await expect(about.getByTestId('source-src-smart-reports-doc')).toContainText('Smart reports');
+    await expect(about.getByTestId('integration-guide-dock')).toContainText('Scripted answers');
+    await expect(about.getByTestId('visit-analytics')).toContainText('No visit analytics are running in this copy');
     await expect(about.getByTestId('source-src-field-note')).toContainText('Needs review');
     // Focus stays inside the dialog.
     for (let i = 0; i < 40; i += 1) await page.keyboard.press('Tab');
@@ -477,10 +517,70 @@ test.describe('golden path', () => {
   });
 });
 
+test.describe('welcome page and guide dock', () => {
+  test('the welcome page shows the idea working and starts the guide', async ({ page }) => {
+    await openDemo(page, '/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn a Smart Report into the next conversation worth having.');
+    await expect(page.getByText('Independent portfolio concept by Sean Gillespie')).toBeVisible();
+    // One orchestrated moment: the standout workstream is picked and its question appears.
+    await expect(page.getByTestId('hero-question')).toContainText('last campaign brief');
+    const first = await page.getByTestId('hero-question').textContent();
+    await page.getByTestId('hero-row-email-sequences').click();
+    await expect(page.getByTestId('hero-question')).not.toHaveText(first!);
+    for (const step of ['account', 'rehearsal', 'studio', 'preview', 'review'])
+      await expect(page.getByTestId(`home-step-${step}`)).toBeVisible();
+    await page.getByTestId('start-guide').click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make the next customer conversation useful.');
+    await expect(page.getByTestId('nav-account')).toHaveAttribute('aria-current', 'page');
+    await page.getByTestId('nav-home').click();
+    await expect(page.getByTestId('home')).toBeVisible();
+  });
+
+  test('the guide dock answers from a reviewed set, admits what it does not know and minimizes', async ({ page }) => {
+    const external: string[] = [];
+    page.on('request', (request) => {
+      if (new URL(request.url()).hostname !== 'localhost') external.push(request.url());
+    });
+    await openDemo(page);
+    // The dock never opens on its own.
+    await expect(page.getByTestId('guide-panel')).toHaveCount(0);
+    await page.getByTestId('guide-launcher').click();
+    const panel = page.getByTestId('guide-panel');
+    await expect(panel.getByTestId('guide-mode')).toHaveText('Scripted answers');
+    await expect(panel.getByTestId('guide-note')).toContainText('Nothing you type leaves this browser');
+
+    await panel.getByTestId('guide-suggestion-what-is-smart-report').click();
+    await expect(panel.getByTestId('guide-answer').last()).toHaveAttribute('data-kind', 'entry');
+    await expect(panel.getByTestId('guide-answer').last()).toContainText('28 days');
+
+    await panel.getByTestId('guide-input').fill('When should I bring up more seats?');
+    await panel.getByTestId('guide-send').click();
+    await expect(panel.getByTestId('guide-answer').last()).toContainText('seat');
+
+    await panel.getByTestId('guide-input').fill('zxqv plumbus');
+    await page.keyboard.press('Enter');
+    await expect(panel.getByTestId('guide-answer').last()).toHaveAttribute('data-kind', 'none');
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('guide-panel')).toHaveCount(0);
+    await expect(page.getByTestId('guide-launcher')).toBeFocused();
+
+    // A page can hand the dock a question.
+    await planConversation(page);
+    await page.getByTestId('ask-why-not-pitch').click();
+    await expect(page.getByTestId('guide-answer').last()).toHaveAttribute('data-kind', 'entry');
+    await page.getByTestId('guide-minimize').click();
+    await expect(page.getByTestId('guide-panel')).toHaveCount(0);
+    expect(external, 'the dock makes no network request').toEqual([]);
+  });
+});
+
 test.describe('narrow screens @narrow', () => {
   test('the same journey order works on a phone, with touch-reachable actions @narrow', async ({ page }) => {
     await openDemo(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make the next customer conversation useful.');
+    await noHorizontalOverflow(page);
+    await planConversation(page);
     await noHorizontalOverflow(page);
     await page.getByTestId('decision-accept-hyp-marketing').click();
 

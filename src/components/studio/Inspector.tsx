@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Copy, Plus, Scissors, ShieldCheck, Trash2, Route as RouteIcon, X } from 'lucide-react';
+import { ChevronDown, Copy, Plus, Scissors, ShieldCheck, Trash2, Route as RouteIcon, X } from 'lucide-react';
+import { cn } from '../../lib/cn';
 import { ACCOUNT } from '../../fixtures/account';
 import { getAssessment, rulesIdOf } from '../../fixtures/assessments';
 import { BLOCK_KINDS, BLOCK_KIND_LABEL } from '../../fixtures/lessons';
@@ -17,6 +18,7 @@ import { proposeAdaptToWorkflow, proposeTenMinuteVersion, proposeVerificationSte
 import { useStore } from '../../state/store';
 import type { BlockKind, Lesson } from '../../types';
 import { Button, Field, IconButton, SourceLine, StatusMark, Tag } from '../ui/primitives';
+import { Collapse } from '../ui/motion';
 
 function Group({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (
@@ -389,6 +391,7 @@ function ProgramInspector({ onPropose }: { onPropose: (result: ProposalResult) =
   const { state, dispatch } = useStore();
   const { program } = state;
   const checks = programChecklist(program);
+  const [briefOpen, setBriefOpen] = useState(false);
   const update = (patch: { title?: string; audience?: string; goal?: string; reviewOwner?: string }) =>
     dispatch({ type: 'program/updateMeta', patch });
 
@@ -399,57 +402,19 @@ function ProgramInspector({ onPropose }: { onPropose: (result: ProposalResult) =
         <p className="meta mt-1">Select a lesson to edit it</p>
       </div>
 
-      <Group title="Customer brief">
-        <div className="flex flex-col gap-3">
-          <Field label="Program title">
-            {(p) => (
-              <input
-                {...p}
-                type="text"
-                className="field"
-                value={program.title}
-                onChange={(e) => update({ title: e.target.value })}
-                data-testid="field-program-title"
-              />
-            )}
-          </Field>
-          <Field label="Audience">
-            {(p) => (
-              <textarea
-                {...p}
-                rows={2}
-                className="field resize-y"
-                value={program.audience}
-                onChange={(e) => update({ audience: e.target.value })}
-              />
-            )}
-          </Field>
-          <Field label="Goal">
-            {(p) => (
-              <textarea
-                {...p}
-                rows={3}
-                className="field resize-y"
-                value={program.goal}
-                onChange={(e) => update({ goal: e.target.value })}
-                data-testid="field-program-goal"
-              />
-            )}
-          </Field>
-          <Field label="Review owner" hint="Who approves the work this program produces.">
-            {(p) => (
-              <input
-                {...p}
-                type="text"
-                className="field"
-                value={program.reviewOwner}
-                onChange={(e) => update({ reviewOwner: e.target.value })}
-              />
-            )}
-          </Field>
-        </div>
+      <Group title="Tailor the program" aside={<Tag tone="outline">Scenario rules</Tag>}>
+        <Button
+          className="w-full justify-start"
+          icon={<Scissors size={14} aria-hidden="true" />}
+          onClick={() => onPropose(proposeTenMinuteVersion(program))}
+          data-testid="tailor-shorten"
+        >
+          Shorten to a ten-minute version
+        </Button>
+        <p className="mt-2 text-[11.5px] leading-snug text-ink-2">
+          Currently {totalMinutes(program)} minutes. You will see every lesson that changes before anything is applied.
+        </p>
       </Group>
-
       <Group title="Coverage across the program">
         <ul className="flex flex-col gap-2.5">
           {checks.map((c) => (
@@ -475,19 +440,77 @@ function ProgramInspector({ onPropose }: { onPropose: (result: ProposalResult) =
         </ul>
       </Group>
 
-      <Group title="Tailor the program" aside={<Tag tone="outline">Scenario rules</Tag>}>
-        <Button
-          className="w-full justify-start"
-          icon={<Scissors size={14} aria-hidden="true" />}
-          onClick={() => onPropose(proposeTenMinuteVersion(program))}
-          data-testid="tailor-shorten"
+      <section className="border-t border-rule py-4">
+        <button
+          type="button"
+          aria-expanded={briefOpen}
+          onClick={() => setBriefOpen((v) => !v)}
+          data-testid="toggle-customer-brief"
+          className="-mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-surface-soft"
         >
-          Shorten to a ten-minute version
-        </Button>
-        <p className="mt-2 text-[11.5px] leading-snug text-ink-2">
-          Currently {totalMinutes(program)} minutes. You will see every lesson that changes before anything is applied.
-        </p>
-      </Group>
+          <span>
+            <span className="eyebrow block">Customer brief</span>
+            <span className="mt-0.5 block text-[12.5px] text-ink-2">Title, audience, goal and review owner</span>
+          </span>
+          <ChevronDown
+            size={16}
+            className={cn('shrink-0 text-ink-2 transition-transform duration-300', briefOpen && 'rotate-180')}
+            aria-hidden="true"
+          />
+        </button>
+        <Collapse open={briefOpen}>
+          <div className="pt-3">
+            <div className="flex flex-col gap-3">
+              <Field label="Program title">
+                {(p) => (
+                  <input
+                    {...p}
+                    type="text"
+                    className="field"
+                    value={program.title}
+                    onChange={(e) => update({ title: e.target.value })}
+                    data-testid="field-program-title"
+                  />
+                )}
+              </Field>
+              <Field label="Audience">
+                {(p) => (
+                  <textarea
+                    {...p}
+                    rows={2}
+                    className="field resize-y"
+                    value={program.audience}
+                    onChange={(e) => update({ audience: e.target.value })}
+                  />
+                )}
+              </Field>
+              <Field label="Goal">
+                {(p) => (
+                  <textarea
+                    {...p}
+                    rows={3}
+                    className="field resize-y"
+                    value={program.goal}
+                    onChange={(e) => update({ goal: e.target.value })}
+                    data-testid="field-program-goal"
+                  />
+                )}
+              </Field>
+              <Field label="Review owner" hint="Who approves the work this program produces.">
+                {(p) => (
+                  <input
+                    {...p}
+                    type="text"
+                    className="field"
+                    value={program.reviewOwner}
+                    onChange={(e) => update({ reviewOwner: e.target.value })}
+                  />
+                )}
+              </Field>
+            </div>
+          </div>
+        </Collapse>
+      </section>
     </div>
   );
 }

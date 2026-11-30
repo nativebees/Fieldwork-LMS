@@ -1,5 +1,6 @@
 import { OBSERVATION_WINDOW } from '../fixtures/account';
 import { MEMBERS } from '../fixtures/members';
+import { SMART_REPORT } from '../fixtures/smartReport';
 import type { AnalyticsSnapshot } from '../types';
 
 /**
@@ -42,6 +43,7 @@ export class SyntheticAnalyticsProvider implements AnalyticsProvider {
       synthetic: true,
       window: OBSERVATION_WINDOW,
       members: MEMBERS,
+      smartReport: SMART_REPORT,
     });
   }
 }
@@ -93,6 +95,19 @@ export const INTEGRATIONS: IntegrationDescriptor[] = [
       'It deduplicates members across overlapping groups and never sums daily distinct counts into a period total.',
       'It confirms a capability is enabled before any recommendation mentions that feature.',
       'Sharing employee-level data with an account team needs the customer’s explicit approval.',
+    ],
+  },
+  {
+    id: 'guide-dock',
+    name: 'Guide dock question answering',
+    status: 'working',
+    statusLabel: 'Scripted answers',
+    summary: 'Matches a question to a fixed, reviewed answer set bundled with the app. It never generates text.',
+    points: [
+      'Nothing typed in the dock leaves the browser, and no question is stored.',
+      'When nothing matches, the dock says so and offers the questions it can answer.',
+      'A live provider is written behind the same interface. It turns on only when a server route is configured, sends the question with an approved source pack, and rejects any answer that cites a source it was not given.',
+      'That route would hold the credential and a spend limit on the server. This build has no route, so no model is called.',
     ],
   },
   {

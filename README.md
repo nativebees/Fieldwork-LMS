@@ -2,25 +2,35 @@
 
 A practice studio for Claude. Independent portfolio concept by Sean Gillespie.
 
-Fieldwork helps a seller or CSM turn an account's adoption signals into a better customer conversation, a tailored learning program and evidence that the customer can do useful work. It runs one complete journey on one synthetic account, Meridian Works.
+Fieldwork guides a seller or CSM from a customer's Claude Smart Report to a discovery question, a tailored enablement plan and a way to show the work got better. It runs one complete journey on one synthetic account, Meridian Works.
+
+Smart reports are a real Claude Enterprise feature. The report in this demo is invented, and it follows the sections and units in the public help article so it is clear which feature the guide is about.
 
 It answers a sales enablement role that asks for learning personalized to each seller's role, tenure and live deals, delivered in the flow of work and measured by what it changes. `ROLE_FIT.md` maps that posting to the product and names the gaps.
 
 This is a working product prototype with simulated coaching. It is not an Anthropic product, it uses no customer data and it makes no model call at runtime. `EVIDENCE.md` says exactly what is synthetic, what is scripted and what has not been tested.
 
-![The account mission view, with the next decision and simulated CRM context](docs/screenshots/account.webp)
+![The welcome page, where choosing a line in the Smart Report produces the question to ask](docs/screenshots/home.webp)
 
 ## The journey
 
-The app opens on the account mission and walks through seven steps in five views.
+The app opens on a welcome page and then walks through five steps. Each page starts with one thing and adds the next part when the visitor acts.
 
-| View      | What happens                                                                                              |
-| --------- | --------------------------------------------------------------------------------------------------------- |
-| Account   | Inspect the synthetic snapshot, read each recommendation as a hypothesis and record an initial call.      |
-| Rehearsal | Practise a two-turn conversation with a scripted sponsor. The customer changes the brief partway through. |
-| Studio    | Revise the learning program by drag and drop, editing and previewed changes.                              |
-| Preview   | See the program exactly as the customer would, and complete the applied lab.                              |
-| Review    | Compare the plan before and after, read both sets of practice criteria and export the plan.               |
+| Step        | What happens                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 1. Signal   | Open the customer's Smart Report, choose the workstream that stands out, read it as a hypothesis and record a first call. |
+| 2. Rehearse | Practise a two-turn conversation with a scripted sponsor. The customer changes the brief partway through.                 |
+| 3. Build    | Revise the enablement plan by drag and drop, editing and previewed changes.                                               |
+| 4. Preview  | See the plan exactly as the customer would, and complete the applied lab.                                                 |
+| 5. Prove    | Compare the plan before and after, read both sets of practice criteria and export the plan.                               |
+
+A guide dock sits in the corner of every page. Pip answers questions about the report, the conversation and the plan from a fixed, reviewed set of answers, and it can be minimized.
+
+![Step 1, with the synthetic Smart Report open on the campaign briefs workstream](docs/screenshots/signal.webp)
+
+| The conversation plan, revealed after the report is read                             | The guide dock answering from its reviewed set                                    |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| ![The tailored question to ask and the success criteria](docs/screenshots/plan.webp) | ![Pip answering how the work would be measured](docs/screenshots/guide-dock.webp) |
 
 | The customer changes the brief                                                                        | Revising by drag and drop                                                                             |
 | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -30,7 +40,7 @@ The app opens on the account mission and walks through seven steps in five views
 | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | ![A failed attempt with an explanation for each criterion and a nudge from Pip](docs/screenshots/learner-feedback.webp) | ![The review page comparing the program before and after](docs/screenshots/review.webp) |
 
-Screenshots were captured from the production build on 2026-11-25. More are in `docs/screenshots/`.
+Screenshots were captured from the production build on 2026-11-25 and 2026-11-30. More are in `docs/screenshots/`.
 
 ## Run it locally
 
@@ -64,13 +74,13 @@ The production build is written to `dist/` and the preview server runs at `http:
 npm test
 ```
 
-runs the unit tests (Vitest) for the recommendation rules, denominator handling, scoring, state transitions, exports and colour contrast.
+runs the unit tests (Vitest) for the recommendation rules, the Smart Report figures, denominator handling, scoring, state transitions, exports, the guide dock's answers, the visit-counting switch and colour contrast.
 
 ```bash
 npm run test:e2e
 ```
 
-builds the app and runs the browser tests (Playwright, Chromium) for the golden path, the phone layout and an axe-core accessibility check. On a fresh machine, install the browser once first:
+builds the app and runs the browser tests (Playwright, Chromium) for the golden path, the welcome page, the guide dock, the phone layout and an axe-core accessibility check. On a fresh machine, install the browser once first:
 
 ```bash
 npx playwright install chromium
@@ -99,11 +109,25 @@ For Cloudflare Pages or an equivalent:
 | Build command         | `npm run build` |
 | Output directory      | `dist`          |
 | Node version          | 22              |
-| Environment variables | None            |
+| Environment variables | None required   |
 
 `public/_headers` sets a content security policy and cache headers in the format Cloudflare Pages reads. Other hosts, including GitHub Pages, ignore it, and the app works without it. The build uses relative asset paths, so it also runs from a subpath.
 
 Next steps are listed at the end of `EVIDENCE.md`.
+
+## Counting visits
+
+Visit counting is built in and off by default. It uses GoatCounter, which is free for personal use, sets no cookies and needs no consent banner. To turn it on:
+
+1. Create a site at goatcounter.com and note its code, which is the first part of `yourcode.goatcounter.com`.
+2. In the GitHub repository, open Settings, then Secrets and variables, then Actions, then the Variables tab. Add a repository variable named `GOATCOUNTER_CODE` with that code.
+3. Push to `main` or re-run the deploy workflow.
+
+The site then sends one count per step opened, with the step name only. It stays off on localhost and for visitors who send Do Not Track or Global Privacy Control. The "How this works" drawer tells each visitor whether counting is on.
+
+## Live answers in the guide dock
+
+The dock answers from a scripted set in this build. `src/providers/ask.ts` also holds a live provider that turns on when `VITE_ASK_ENDPOINT` is set to an `https` server route. That route does not exist yet. It has to hold the API key and a spend limit on a server, because anything in a static site is public. `docs/LIVE_COACHING.md` describes it.
 
 ## Demo switches
 
@@ -116,10 +140,10 @@ Reset lives in the header. It clears everything stored in the browser, or the pr
 ```
 src/
   types.ts          App-owned schemas. Not Anthropic API shapes.
-  fixtures/         Synthetic account, members, lessons, assessments, script, knowledge pack.
+  fixtures/         Synthetic account, members, Smart Report, lessons, assessments, script, guide answers, knowledge pack.
   rules/            Pure functions: analytics, recommendations, scoring, program edits, tailoring, exports.
   state/            One reducer, versioned local persistence, derived account data.
-  providers/        Analytics and coaching boundaries. One working provider each.
+  providers/        Analytics, coaching and guide-dock boundaries. One working provider each.
   components/       Views and UI. No business rules live here.
   styles/           Design tokens and base styles.
 tests/e2e/          Browser tests.

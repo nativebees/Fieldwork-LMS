@@ -22,7 +22,7 @@ export function ConstraintBanner({ onPropose }: { onPropose: (result: ProposalRe
 
   return (
     <section
-      className="border border-rule-strong bg-paper shadow-[inset_4px_0_0_var(--color-terracotta)]"
+      className="overflow-hidden rounded-[20px] border border-rule-strong bg-paper shadow-[inset_5px_0_0_var(--color-terracotta)]"
       aria-labelledby="constraint-title"
       data-testid="constraint-banner"
     >

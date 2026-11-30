@@ -1,6 +1,6 @@
 # Design
 
-Fieldwork is a warm editorial workbench: paper surfaces, a strong type hierarchy, ruled sections and compact professional controls. These are Fieldwork's own choices, inspired by Claude's visual language. They are not a reproduction of Anthropic's website or an assertion about official typography.
+Fieldwork is a guide with a warm editorial voice: paper surfaces, a strong serif hierarchy, generous space and one thing to do at a time. Version 0.2 kept the palette and type from the first build and changed the shape. Controls are pills, working surfaces have soft corners, and each page opens on a single focal point. These are Fieldwork's own choices, inspired by Claude's visual language. They are not a reproduction of Anthropic's website or an assertion about official typography.
 
 ## Tokens
 
@@ -32,17 +32,35 @@ The base terracotta and sage are too light for small text (3.1:1 and 3.7:1 on wh
 | ------------------ | ---------------------------------------- | -------------------------------------------------- |
 | Titles             | Newsreader (variable, optical size axis) | Account, program and lesson titles, sponsor speech |
 | Controls and body  | Instrument Sans (variable)               | Navigation, forms, instructions                    |
-| Technical metadata | IBM Plex Mono                            | Rule ids, dates, counts in meta lines              |
+| Technical metadata | IBM Plex Mono                            | Rule ids and the export preview only               |
 
 Fonts are bundled from Fontsource under the SIL Open Font License, Latin subset only, with system fallbacks. There is no font CDN at runtime. Metrics in columns use tabular figures.
 
 ## Layout
 
-Every view has one focal point. On the account page it is the next decision, marked with a terracotta rule. In the rehearsal it is the current choice. In the studio it is the journey. In the preview it is the lesson. In the review it is the comparison.
+Every view has one focal point. On the welcome page it is a working demonstration: choose a line in the Smart Report and the question it raises appears beneath it. On the Signal page it is the Smart Report itself. In the rehearsal it is the current choice. In the studio it is the journey. In the preview it is the lesson. In the review it is the comparison.
 
 The studio is a three-column workbench on wide screens: a 240px lesson library, a flexible journey and a 300px inspector. Below 1024px the columns stack in the same task order. The library becomes a horizontal strip and the inspector opens as a drawer from each lesson's edit button.
 
-Radii are small (2 to 8px), borders are fine, and shadow appears only where something is lifted: a dragged card, a dialog, a tooltip. A faint static paper grain sits on the canvas as an inline SVG.
+Controls are fully rounded. Working surfaces use a 16 to 20px radius, and the two radii mean different things: a pill is something to press, a soft rectangle is something to read. Shadow appears where something floats above the page: the Smart Report, the guide dock, a dragged card, a dialog. A faint static paper grain sits on the canvas as an inline SVG.
+
+Small labels are sentence case in the sans face. The first build used uppercase tracked labels and middle-dot meta lines everywhere, and they made every section look the same.
+
+## Progressive pages
+
+The first build showed everything at once. Now each page starts with its first decision and reveals the next part when the visitor acts.
+
+On the Signal page the order is: the Smart Report alone, then "Read it like a seller" once the standout workstream is opened, then the conversation plan once the visitor asks for it, then the route to the rehearsal once a call is recorded. The wider usage analytics and the two other signals sit in a closed section at the foot of the page. A visitor who has already recorded a call sees every stage on return, so nothing is hidden from someone coming back.
+
+On the Prove page the story stays open (initial call, constraint, revision, export) and the three evidence sections collapse to a one-line reading each. The statement that adoption figures are unchanged stays visible whether or not its section is open.
+
+A revealed stage scrolls itself into view and moves focus nowhere, so keyboard and screen reader users keep their place. The action that triggered it is announced through the live region.
+
+## The Smart Report card
+
+The card is modeled on the documented feature. Its breadcrumb, section names, units and sharing line come from the help article: workstreams, task outcomes, most common pain points, recommendations, sessions and spend at list price, a period of up to 28 days, and "User" in place of names when attribution is off. The layout is Fieldwork's own, because the real screen was not available to copy, and the card is tagged "Synthetic report, modeled on the real feature".
+
+Each workstream row pairs two bars: share of sessions in terracotta and share of spend in blue, with both figures printed beside them. Choosing a row dims the bars of the others and keeps their text at full contrast.
 
 ## Interaction
 
@@ -52,7 +70,7 @@ Keyboard users get the same actions. The drag handle is a focusable button: spac
 
 Nothing replaces the author's work without consent. Every tailoring action and every change suggested by the customer's constraint opens a preview that lists each change, and the author applies or cancels it. Removing a lesson shows an undo bar that stays until dismissed.
 
-Motion runs 120 to 180ms and is limited to reordering, selection and entering content. `prefers-reduced-motion` reduces all of it to nothing, including the drop animation.
+Motion answers an action. Bars draw when a report section opens, headline figures count up once, a revealed stage rises into place over about half a second, and collapsible sections open by animating their height. There is one unprompted moment in the whole app: on the welcome page the bars draw and the standout row selects itself. Sections do not fade in on scroll and cards do not lift on hover. `prefers-reduced-motion` reduces all of it to nothing, including the drop animation, the count-up and Pip's blink.
 
 Dialogs and drawers trap focus, close on escape or backdrop click and return focus to the control that opened them.
 
@@ -68,10 +86,14 @@ The cohort breakdown is a table with a thin segmented bar per row, because the r
 
 ## Pip
 
-Pip is an original terracotta ink-seed with a folded-paper corner, drawn as inline SVG in `src/components/Pip.tsx`. It is not the Claude mascot or an altered Anthropic logo. It has four states: ready, considering, a helpful nudge and task complete.
+Pip is an original terracotta ink-seed with a folded-paper sprout, drawn as inline SVG in `src/components/Pip.tsx`. It was redrawn for version 0.2 with a shaded body, a proper face and four states: ready, considering, a helpful nudge and task complete. It blinks every few seconds and breathes slowly while it waits in the dock.
 
-Pip appears in three situations only: when asked on a recommendation, after an unsuccessful practice attempt, and when an attempt meets every criterion. It sits inline in the page, never floats over the work, never animates continuously and never claims to have feelings. Its copy is about the decision, for example "This could be an access issue. Check the permission before assigning training."
+Pip is not the Claude logo and is not derived from it. The Claude mark is Anthropic's trademark, this is an independent site, and a hand-redrawn copy would be an altered logo. An original character avoids all three problems.
+
+Pip lives in the guide dock, a launcher fixed to the bottom corner of every page. The dock opens to a small conversation panel with suggested questions for the current step and a prompt box. It never opens by itself, it closes with its minimize button or the escape key, and focus returns to the launcher. Pages can hand it a question, for example "Why not just pitch the skill?" on the Signal page. Its header always shows the answer mode, which reads "Scripted answers" in this build.
+
+Inline, Pip still appears in three situations: when asked on a recommendation, after an unsuccessful practice attempt, and when an attempt meets every criterion. It never claims to have feelings. Its copy is about the decision, for example "This could be an access issue. Check the permission before assigning training."
 
 ## Persistent boundaries
 
-A strip at the top of every page shows "Independent portfolio concept by Sean Gillespie", "Demo · synthetic customer data", the coaching mode and the save state. The coaching label comes from the active provider, so it reads "Scenario coaching" unless a real provider is available. The "How this works" drawer holds the synthetic and live boundaries, the architecture and the source list, which keeps technical explanation out of the learning flow.
+A strip at the top of every page shows "Independent portfolio concept by Sean Gillespie", "Demo · synthetic customer data", the coaching mode and the save state. The coaching label comes from the active provider, so it reads "Scenario coaching" unless a real provider is available. The "How this works" drawer holds the synthetic and live boundaries, the architecture, the source list and whether visits are being counted, which keeps technical explanation out of the learning flow.

@@ -1,5 +1,5 @@
-import { useMemo, type ReactNode } from 'react';
-import { ArrowRight, Check, CircleDashed, Copy, FileJson, FileText, Link2, Lock } from 'lucide-react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
+import { ArrowRight, Check, ChevronDown, CircleDashed, Copy, FileJson, FileText, Link2, Lock } from 'lucide-react';
 import { ACCOUNT, CUSTOMER_CONSTRAINT, OBSERVATION_WINDOW, SELLER_PROFILES } from '../../fixtures/account';
 import { getAssessment } from '../../fixtures/assessments';
 import { DISMISS_REASONS, INITIAL_INTERVENTION_CHOICES } from '../../fixtures/rehearsal';
@@ -25,9 +25,25 @@ import { PRIMARY_RECOMMENDATION_ID } from '../../state/reducer';
 import { useStore } from '../../state/store';
 import { ChangeGroups } from '../ChangeList';
 import { useFeedback } from '../ui/feedback';
+import { Collapse } from '../ui/motion';
 import { Button, LinkButton, Tag } from '../ui/primitives';
 
-function Part({ n, title, children, aside, testId }: { n: number; title: string; children: ReactNode; aside?: ReactNode; testId: string }) {
+interface PartProps {
+  n: number;
+  title: string;
+  children: ReactNode;
+  aside?: ReactNode;
+  testId: string;
+  /** A one-line reading of the part. When set, the detail starts closed. */
+  summary?: ReactNode;
+  /** Shown whether or not the detail is open. */
+  always?: ReactNode;
+}
+
+function Part({ n, title, children, aside, testId, summary, always }: PartProps) {
+  const collapsible = summary !== undefined;
+  const [open, setOpen] = useState(!collapsible);
+  const panelId = useId();
   return (
     <section
       className="grid gap-x-8 gap-y-3 border-t border-rule-strong py-7 md:grid-cols-[200px_minmax(0,1fr)]"
@@ -35,13 +51,42 @@ function Part({ n, title, children, aside, testId }: { n: number; title: string;
       aria-labelledby={`${testId}-title`}
     >
       <div>
-        <p className="meta tabular">{String(n).padStart(2, '0')}</p>
-        <h2 id={`${testId}-title`} className="font-display mt-1 text-[22px]">
+        <p className="font-display text-[26px] leading-none text-terracotta-deep" aria-hidden="true">
+          {n}
+        </p>
+        <h2 id={`${testId}-title`} className="font-display mt-1.5 text-[22px]">
           {title}
         </h2>
         {aside && <div className="mt-2">{aside}</div>}
       </div>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">
+        {collapsible ? (
+          <>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={panelId}
+              onClick={() => setOpen((v) => !v)}
+              data-testid={`${testId}-toggle`}
+              className="-mx-3 flex w-[calc(100%+1.5rem)] items-start justify-between gap-4 rounded-xl px-3 py-2 text-left transition-colors hover:bg-surface-soft"
+            >
+              <span className="max-w-[60ch] text-[15.5px] leading-relaxed">{summary}</span>
+              <span className="mt-0.5 flex shrink-0 items-center gap-1 text-[13px] font-semibold">
+                {open ? 'Hide detail' : 'Show detail'}
+                <ChevronDown size={15} className={cn('transition-transform duration-300', open && 'rotate-180')} aria-hidden="true" />
+              </span>
+            </button>
+            <div id={panelId}>
+              <Collapse open={open}>
+                <div className="pt-4">{children}</div>
+              </Collapse>
+            </div>
+          </>
+        ) : (
+          children
+        )}
+        {always && <div className="mt-3">{always}</div>}
+      </div>
     </section>
   );
 }
@@ -141,7 +186,7 @@ export function ReviewView() {
   return (
     <div className="mx-auto max-w-[1080px] px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
       <header className="max-w-[780px] pb-8">
-        <p className="eyebrow">Review and export · {ACCOUNT.name}</p>
+        <p className="eyebrow">Step 5, {ACCOUNT.name}</p>
         <h1 className="font-display mt-3 text-[34px] sm:text-[44px]">What changed, and why.</h1>
         <p className="mt-4 max-w-[62ch] text-[16px] leading-relaxed text-ink-2">
           The plan you started with, what the customer told you and the plan you would take back to them. Everything on this page is read
@@ -251,7 +296,24 @@ export function ReviewView() {
         )}
       </Part>
 
-      <Part n={4} title="Practice evidence" testId="review-practice">
+      <Part
+        n={4}
+        title="Practice evidence"
+        testId="review-practice"
+        summary={
+          <>
+            Seller practice scored{' '}
+            <span className="tabular font-semibold">
+              {total.points} of {total.max}
+            </span>
+            . The learner task shows{' '}
+            <span className="tabular font-semibold">
+              {progress.criteriaDemonstrated} of {progress.criteriaTotal}
+            </span>{' '}
+            criteria demonstrated.
+          </>
+        }
+      >
         <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
           <div data-testid="review-seller">
             <div className="flex items-end justify-between gap-3 border-b border-rule pb-2">
@@ -354,7 +416,31 @@ export function ReviewView() {
         </div>
       </Part>
 
-      <Part n={5} title="Follow-up measurement" testId="review-followup" aside={<Tag tone="ochre">Proposed, not measured</Tag>}>
+      <Part
+        n={5}
+        title="Follow-up measurement"
+        testId="review-followup"
+        aside={<Tag tone="ochre">Proposed, not measured</Tag>}
+        summary={plan.measure}
+        always={
+          <p className="rounded-xl border border-rule bg-surface-soft px-4 py-3 text-[13.5px] leading-snug" data-testid="review-adoption">
+            {data.status === 'ready' ? (
+              <>
+                Adoption figures are unchanged by anything in this demo:{' '}
+                <span className="tabular font-semibold">
+                  {data.value.organization.active} of {data.value.organization.assigned} seats active (
+                  {data.value.organization.activePercent}
+                  %)
+                </span>{' '}
+                for {formatDateRange(OBSERVATION_WINDOW.start, OBSERVATION_WINDOW.end)}. Completing practice is not adoption, and no
+                revenue, time saved or win-rate figure is claimed.
+              </>
+            ) : (
+              'Adoption figures are unavailable right now. Nothing in this demo changes them, and no revenue, time saved or win-rate figure is claimed.'
+            )}
+          </p>
+        }
+      >
         <dl className="flex flex-col">
           {(
             [
@@ -377,27 +463,15 @@ export function ReviewView() {
           </p>
         )}
         <p className="mt-3 text-[13px] leading-snug text-ink-2">{plan.boundary}</p>
-        <p
-          className="mt-3 rounded-md border border-rule bg-surface-soft px-4 py-3 text-[13.5px] leading-snug"
-          data-testid="review-adoption"
-        >
-          {data.status === 'ready' ? (
-            <>
-              Adoption figures are unchanged by anything in this demo:{' '}
-              <span className="tabular font-semibold">
-                {data.value.organization.active} of {data.value.organization.assigned} seats active ({data.value.organization.activePercent}
-                %)
-              </span>{' '}
-              for {formatDateRange(OBSERVATION_WINDOW.start, OBSERVATION_WINDOW.end)}. Completing practice is not adoption, and no revenue,
-              time saved or win-rate figure is claimed.
-            </>
-          ) : (
-            'Adoption figures are unavailable right now. Nothing in this demo changes them, and no revenue, time saved or win-rate figure is claimed.'
-          )}
-        </p>
       </Part>
 
-      <Part n={6} title="Seller impact" testId="review-impact" aside={<Tag tone="ochre">Proposed, not measured</Tag>}>
+      <Part
+        n={6}
+        title="Seller impact"
+        testId="review-impact"
+        aside={<Tag tone="ochre">Proposed, not measured</Tag>}
+        summary="A proposed ladder from how the seller works, to the account, to ramp time, win rate and attainment. This demo measures none of it."
+      >
         <p className="max-w-[64ch] text-[14.5px] leading-relaxed">
           Enablement is judged by what it changes: first in how the seller works, then on the account, then commercially. Completion and
           satisfaction are left out on purpose.

@@ -1,14 +1,17 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import type { PipState } from '../providers/coaching';
 
 /**
  * Pip, the practice guide.
  *
- * An original terracotta ink-seed with a folded-paper corner, drawn as inline SVG.
- * It is not the Claude mascot and not an altered Anthropic logo. Pip appears when
- * asked, after an unsuccessful attempt, or when a decision needs explaining. It
- * never floats over the work, never animates continuously and never claims feelings.
+ * An original character: a terracotta ink-seed with a folded-paper sprout. It is
+ * drawn here as inline SVG. It is not the Claude logo, not an Anthropic mascot and
+ * not derived from either.
+ *
+ * Motion is small on purpose: a blink every few seconds, a slow breath when Pip is
+ * waiting in the dock and three dots while it is considering. All of it stops for
+ * visitors who ask for reduced motion.
  */
 
 const LABEL: Record<PipState, string> = {
@@ -18,86 +21,141 @@ const LABEL: Record<PipState, string> = {
   done: 'Pip, task complete',
 };
 
-function Eyes({ state }: { state: PipState }) {
+const INK = '#141413';
+
+function Face({ state }: { state: PipState }) {
   if (state === 'done') {
     return (
-      <g fill="none" stroke="#141413" strokeWidth="2.6" strokeLinecap="round">
-        <path d="M18.500 37.500c1.700-3.600 6.300-3.600 8 0" />
-        <path d="M33.500 37.500c1.700-3.600 6.300-3.600 8 0" />
+      <g fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round">
+        <path d="M22.500 40.500c1.900-3.900 6.900-3.900 8.800 0" />
+        <path d="M40.700 40.500c1.900-3.900 6.900-3.900 8.800 0" />
+        <path d="M31 48.500c2.600 3 7.400 3 10 0" />
       </g>
     );
   }
-  const shift = state === 'considering' ? { x: -1.6, y: -2.2 } : state === 'nudge' ? { x: 1.8, y: 0.8 } : { x: 0, y: 0 };
-  const leftRy = state === 'considering' ? 4 : 5;
+  const gaze = state === 'considering' ? { x: -1.5, y: -2.2 } : state === 'nudge' ? { x: 1.7, y: 0.6 } : { x: 0, y: 0 };
   return (
     <g>
-      <ellipse cx={22.5} cy={36} rx={3.9} ry={leftRy} fill="#141413" />
-      <ellipse cx={37.5} cy={36} rx={3.9} ry={5} fill="#141413" />
-      <circle cx={23.7 + shift.x} cy={34.2 + shift.y} r={1.4} fill="#FAF9F5" />
-      <circle cx={38.7 + shift.x} cy={34.2 + shift.y} r={1.4} fill="#FAF9F5" />
-      {state === 'nudge' && (
-        <path d="M32.5 27.800c2.600-1.600 5.800-1.600 8.400 0" fill="none" stroke="#141413" strokeWidth="1.8" strokeLinecap="round" />
+      {/* The eyes blink as one group, scaled around their own centre. */}
+      <g className="animate-blink" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+        <ellipse cx="27" cy="39.500" rx="4.300" ry="5.400" fill={INK} />
+        <ellipse cx="45" cy="39.500" rx="4.300" ry="5.400" fill={INK} />
+        <circle cx={28.4 + gaze.x} cy={37.4 + gaze.y} r="1.600" fill="#FAF9F5" />
+        <circle cx={46.4 + gaze.x} cy={37.4 + gaze.y} r="1.600" fill="#FAF9F5" />
+      </g>
+      {state === 'nudge' && <path d="M40 30.500c2.800-2 6.600-2 9.400-.2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />}
+      {state === 'considering' ? (
+        <path d="M32.500 49.500h7" fill="none" stroke={INK} strokeWidth="2.200" strokeLinecap="round" />
+      ) : (
+        <path d="M32 48.500c2 2.200 6 2.200 8 0" fill="none" stroke={INK} strokeWidth="2.200" strokeLinecap="round" />
       )}
     </g>
   );
 }
 
-export function Pip({
-  state = 'ready',
-  size = 40,
-  className,
-  decorative = false,
-}: {
+interface PipProps {
   state?: PipState;
   size?: number;
   className?: string;
   decorative?: boolean;
-}) {
+  /** A slow breathing motion for when Pip is waiting. Off by default. */
+  idle?: boolean;
+}
+
+export function Pip({ state = 'ready', size = 40, className, decorative = false, idle = false }: PipProps) {
+  const id = useId();
+  const body = `${id}-body`;
+  const shine = `${id}-shine`;
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 72 72"
       width={size}
       height={size}
-      className={cn('shrink-0', className)}
+      className={cn('shrink-0 overflow-visible', className)}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : LABEL[state]}
       aria-hidden={decorative ? true : undefined}
       data-pip-state={state}
     >
-      {/* Ink-seed body with a small satellite drop */}
-      <path d="M33 6c13 2 23.5 13.5 22.5 29S43.5 59.500 30.500 58.500 7.500 48 8.500 33.500 20 4 33 6Z" fill="#D97757" />
-      <circle cx="10.5" cy="56" r="2.3" fill="#D97757" />
-      {/* Folded-paper corner */}
-      <path d="M39.5 7.800 54.200 23 41 24.500Z" fill="#FAF9F5" />
-      <path
-        d="M39.500 7.800 41 24.500 54.200 23"
-        fill="none"
-        stroke="#A8482A"
-        strokeWidth="1.400"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <Eyes state={state} />
-      {state === 'considering' && (
-        <g fill="#5C5B57">
-          <circle cx="50" cy="6.5" r="1.5" />
-          <circle cx="55.500" cy="4.500" r="1.900" />
-          <circle cx="61" cy="2.800" r="1.300" />
-        </g>
-      )}
-      {state === 'nudge' && (
-        <path d="M57 30l5.500 3.500L57 37" fill="none" stroke="#A8482A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      )}
-      {state === 'done' && (
+      <defs>
+        <linearGradient id={body} x1="14" y1="12" x2="58" y2="66" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#E6906F" />
+          <stop offset="0.55" stopColor="#D97757" />
+          <stop offset="1" stopColor="#BE5C3C" />
+        </linearGradient>
+        <radialGradient id={shine} cx="0" cy="0" r="1" gradientTransform="matrix(15 0 0 11 26 25)" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.38" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      <ellipse cx="36" cy="66.500" rx="17" ry="2.600" fill={INK} opacity="0.1" />
+
+      <g className={idle ? 'animate-breathe' : undefined}>
+        {/* Folded-paper sprout */}
         <path
-          d="M43.200 17.800l2.500 2.600 4.300-5"
-          fill="none"
-          stroke="#4C6035"
-          strokeWidth="2.2"
-          strokeLinecap="round"
+          d="M37 15.500c1.500-6.500 7-10.500 14.500-10.500-1 6.800-5.500 11.500-12.500 12.500Z"
+          fill="#FAF9F5"
+          stroke="#A8482A"
+          strokeWidth="1.300"
           strokeLinejoin="round"
         />
-      )}
+        <path d="M38 16.500 51 5.500" fill="none" stroke="#A8482A" strokeWidth="1.100" strokeLinecap="round" opacity="0.7" />
+
+        {/* Ink-seed body */}
+        <path
+          d="M36 14.500c13.500 0 24 10.800 24 25.200 0 14-10.200 24.300-24 24.300S12 53.700 12 39.700c0-14.400 10.500-25.200 24-25.200Z"
+          fill={`url(#${body})`}
+        />
+        <path
+          d="M36 14.500c13.500 0 24 10.800 24 25.200 0 14-10.200 24.300-24 24.300S12 53.700 12 39.700c0-14.400 10.500-25.200 24-25.200Z"
+          fill={`url(#${shine})`}
+        />
+
+        {/* Cheeks */}
+        <ellipse cx="20.500" cy="46.500" rx="3.400" ry="2.200" fill="#F4B79F" opacity="0.75" />
+        <ellipse cx="51.500" cy="46.500" rx="3.400" ry="2.200" fill="#F4B79F" opacity="0.75" />
+
+        <Face state={state} />
+
+        {state === 'considering' && (
+          <g fill="#5C5B57">
+            {[0, 1, 2].map((i) => (
+              <circle
+                key={i}
+                cx={56 + i * 5.5}
+                cy={14 - i * 2.5}
+                r={1.7 + i * 0.3}
+                className="animate-dot"
+                style={{ animationDelay: `${i * 160}ms` }}
+              />
+            ))}
+          </g>
+        )}
+        {state === 'nudge' && (
+          <path
+            d="M63 36l5.500 3.700L63 43.400"
+            fill="none"
+            stroke="#A8482A"
+            strokeWidth="2.400"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
+        {state === 'done' && (
+          <g>
+            <circle cx="57" cy="17" r="7.500" fill="#EEF2E7" stroke="#4C6035" strokeWidth="1.300" />
+            <path
+              d="M53.500 17.200l2.500 2.600 4.600-5.200"
+              fill="none"
+              stroke="#4C6035"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+        )}
+      </g>
     </svg>
   );
 }
@@ -122,9 +180,11 @@ export function PipNote({
   testId?: string;
 }) {
   return (
-    <div role="note" data-testid={testId} className={cn('flex animate-rise items-start gap-3', className)}>
-      <Pip state={state} size={38} />
-      <div className={cn('relative min-w-0 flex-1 rounded-md border px-3.5 py-2.5 text-[13.5px] leading-relaxed', NOTE_TONE[state])}>
+    <div role="note" data-testid={testId} className={cn('flex animate-pop items-start gap-3', className)}>
+      <Pip state={state} size={44} />
+      <div
+        className={cn('relative min-w-0 flex-1 rounded-2xl rounded-tl-sm border px-4 py-3 text-[13.5px] leading-relaxed', NOTE_TONE[state])}
+      >
         <span className="sr-only">Pip, the practice guide, says: </span>
         {children}
       </div>

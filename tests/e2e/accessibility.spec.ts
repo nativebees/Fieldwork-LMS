@@ -19,8 +19,30 @@ test('each view and dialog passes an axe-core check at WCAG 2.1 AA', async ({ pa
   await page.goto('/');
   await page.evaluate(() => window.localStorage.clear());
   await page.goto('/');
+  await expect(page.getByTestId('hero-question')).toBeVisible();
+  await page.waitForTimeout(900);
+  await expectNoSeriousViolations(page, 'Welcome');
+
+  await page.getByTestId('guide-launcher').click();
+  await page.getByTestId('guide-suggestion-what-is-smart-report').click();
+  await expect(page.getByTestId('guide-answer')).toBeVisible();
+  await page.waitForTimeout(400);
+  await expectNoSeriousViolations(page, 'Guide dock');
+  await page.getByTestId('guide-minimize').click();
+
+  await page.getByTestId('start-guide').click();
+  await expect(page.getByTestId('smart-report')).toBeVisible();
+  for (const tab of ['outcomes', 'pain-points', 'recommendations', 'workstreams']) {
+    await page.getByTestId(`report-tab-${tab}`).click();
+    await page.waitForTimeout(250);
+    await expectNoSeriousViolations(page, `Smart Report, ${tab}`);
+  }
+  await page.getByTestId('ws-campaign-briefs').click();
+  await page.getByTestId('plan-conversation').click();
   await expect(page.getByTestId('next-decision')).toBeVisible();
-  await expectNoSeriousViolations(page, 'Account');
+  await page.getByTestId('rest-toggle').click();
+  await page.waitForTimeout(900);
+  await expectNoSeriousViolations(page, 'Signal');
 
   await page.getByTestId('evidence-hyp-finance').click();
   await expect(page.getByTestId('evidence-drawer')).toBeVisible();
@@ -66,6 +88,8 @@ test('each view and dialog passes an axe-core check at WCAG 2.1 AA', async ({ pa
 
   await page.getByTestId('nav-review').click();
   await expect(page.getByTestId('review-changes')).toBeVisible();
+  for (const part of ['review-practice', 'review-followup', 'review-impact']) await page.getByTestId(`${part}-toggle`).click();
+  await page.waitForTimeout(500);
   await expectNoSeriousViolations(page, 'Review');
 
   await page.getByTestId('open-about').click();

@@ -68,7 +68,8 @@ export const STANDARDS: Array<{ id: string; rule: string; where: string }> = [
   {
     id: 'consent',
     rule: 'Customer data is used only with the customer’s authorization.',
-    where: 'The analytics integration is a proposal that starts with the customer’s primary owner.',
+    where:
+      'The Smart Report is shown as shared by the customer’s Owner with attribution off, and the analytics integration starts with the same person.',
   },
   {
     id: 'preview',
@@ -78,7 +79,7 @@ export const STANDARDS: Array<{ id: string; rule: string; where: string }> = [
   {
     id: 'labels',
     rule: 'Scripted output is never presented as model output.',
-    where: 'The coaching badge reads from the active provider, and previews are labeled as rules.',
+    where: 'The coaching badge and the guide dock read their label from the active provider, and previews are labeled as rules.',
   },
   {
     id: 'practice',

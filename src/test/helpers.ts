@@ -1,5 +1,6 @@
 import { OBSERVATION_WINDOW } from '../fixtures/account';
 import { MEMBERS } from '../fixtures/members';
+import { SMART_REPORT } from '../fixtures/smartReport';
 import { createInitialState, reducer, type Action } from '../state/reducer';
 import type { AnalyticsSnapshot, AppState, MemberRecord } from '../types';
 
@@ -14,7 +15,7 @@ export function fresh(): AppState {
 }
 
 export function snapshotOf(members: MemberRecord[] = MEMBERS): AnalyticsSnapshot {
-  return { providerId: 'test', providerLabel: 'test', synthetic: true, window: OBSERVATION_WINDOW, members };
+  return { providerId: 'test', providerLabel: 'test', synthetic: true, window: OBSERVATION_WINDOW, members, smartReport: SMART_REPORT };
 }
 
 /** The strongest path through the rehearsal for the default (AE) profile. */

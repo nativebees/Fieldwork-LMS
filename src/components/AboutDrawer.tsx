@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CircleCheck, CircleDashed, CircleX } from 'lucide-react';
 import { SOURCES } from '../fixtures/knowledge';
+import { analyticsStatus } from '../lib/analytics';
 import { ROLE_FIT, ROLE_FIT_INTRO, STANDARDS } from '../fixtures/roleFit';
 import { INTEGRATIONS, type IntegrationStatus } from '../providers/analytics';
 import { liveCoaching } from '../providers/coaching';
@@ -27,9 +28,20 @@ const BOUNDARIES: Array<{ what: string; status: string; detail: string }> = [
     detail: 'Meridian Works does not exist. Every name, note and number was invented for this demo.',
   },
   {
+    what: 'The Smart Report',
+    status: 'Synthetic',
+    detail:
+      'Smart reports are a real Claude Enterprise feature. This one is invented. Its sections and units follow the public help article, and its layout is Fieldwork’s own.',
+  },
+  {
     what: 'Guidance, sponsor replies, program changes',
     status: 'Scenario',
     detail: 'Scripted and rule-based. The same inputs always give the same output. No model is called.',
+  },
+  {
+    what: 'The guide dock',
+    status: 'Scripted',
+    detail: 'Pip answers from a fixed, reviewed set and says when it has no answer. Nothing you type is sent anywhere.',
   },
   {
     what: 'Practice scoring',
@@ -59,13 +71,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export function AboutDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, save } = useStore();
+  const visits = analyticsStatus();
   return (
     <Modal open={open} onClose={onClose} title="How this works" eyebrow="About Fieldwork" width="md" testId="about-drawer">
       <Section title="What you are looking at">
         <p className="text-[14px] leading-relaxed">
           Fieldwork is a working product prototype with simulated coaching. It is an independent portfolio concept by Sean Gillespie about
-          one idea: an adoption signal should lead to a better customer conversation, a fitting learning intervention and evidence of useful
-          work.
+          one idea: a customer’s Smart Report should lead to a better conversation, a fitting learning plan and evidence that the work got
+          better.
         </p>
         <p className="mt-2 text-[14px] leading-relaxed text-ink-2">
           It is not an Anthropic product and does not describe Anthropic’s internal systems.
@@ -148,8 +161,12 @@ export function AboutDrawer({ open, onClose }: { open: boolean; onClose: () => v
           {save.mode === 'local'
             ? 'Your choices, edits and attempts are saved in this browser only, so a refresh keeps your place.'
             : 'Browser storage is blocked here, so your work is held in memory and ends when this tab closes.'}{' '}
-          There is no account, no database, no analytics and no tracking. A copied link opens the default demo. It does not carry your local
-          edits.
+          There is no account and no database. A copied link opens the default demo. It does not carry your local edits.
+        </p>
+        <p className="mt-2 text-[13.5px] leading-relaxed" data-testid="visit-analytics">
+          {visits.enabled
+            ? 'Page visits are counted with GoatCounter, which sets no cookies and builds no profile. Only the name of the step you open is sent. Nothing you type, choose or build is included.'
+            : `No visit analytics are running in this copy. ${visits.reason}`}
         </p>
         <p className="meta mt-2">
           {state.events.length} local {state.events.length === 1 ? 'event' : 'events'} recorded. They appear in the JSON export and nowhere
@@ -159,8 +176,8 @@ export function AboutDrawer({ open, onClose }: { open: boolean; onClose: () => v
 
       <Section title="Sources">
         <p className="mb-3 text-[13px] leading-snug text-ink-2">
-          Summaries are written for this prototype. Official pages were read on 2026-11-25. A source with no review date is marked and is
-          not treated as authoritative.
+          Summaries are written for this prototype. Official pages were read between 2026-11-25 and 2026-11-30, and each one shows its own
+          date. A source with no review date is marked and is not treated as authoritative.
         </p>
         <ul className="flex flex-col gap-3.5">
           {SOURCES.map((source) => (
