@@ -1,0 +1,47 @@
+/* Keep the journey card in place. Its arrow provides the directional cue. */
+.field-journey .field-stop:hover {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field-start,
+  .field-example-link,
+  .field-stop {
+    --arrow-x: 2.5px;
+    --arrow-y: -2.5px;
+  }
+
+  .field-start {
+    --arrow-x: 4px;
+    --arrow-y: 0;
+    transition:
+      background-color 150ms,
+      translate 100ms ease-out;
+  }
+
+  .field-start > svg,
+  .field-example-link > svg,
+  .field-stop-title > svg {
+    transition:
+      opacity 150ms,
+      translate 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .field-start:is(:focus-visible, :active) > svg,
+  .field-example-link:is(:focus-visible, :active) > svg,
+  .field-stop:focus-visible .field-stop-title > svg {
+    translate: var(--arrow-x) var(--arrow-y);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .field-start:hover > svg,
+    .field-example-link:hover > svg,
+    .field-stop:hover .field-stop-title > svg {
+      translate: var(--arrow-x) var(--arrow-y);
+    }
+  }
+
+  .field-start:active {
+    translate: 0 1px;
+  }
+}

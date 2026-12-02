@@ -76,6 +76,8 @@
 }
 
 .field-cover {
+  --atlas-position-x: 60%;
+  --atlas-position-y: 12%;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -87,15 +89,19 @@
   color: #f6f4df;
 }
 
-.field-cover-art {
+.field-cover-art,
+.landscape-frame {
   position: absolute;
   z-index: -3;
   inset: 0 0 0 auto;
   width: 66%;
   height: 100%;
-  object-fit: cover;
-  object-position: 60% 12%;
   pointer-events: none;
+}
+
+.field-cover-art {
+  object-fit: cover;
+  object-position: var(--atlas-position-x) var(--atlas-position-y);
 }
 
 .field-cover::before {
@@ -118,6 +124,20 @@
 .field-cover-content {
   width: 55%;
   padding: clamp(24px, 2.4vw, 37px) clamp(27px, 3.3vw, 50px);
+}
+.field-cover .field-cover-place {
+  position: absolute;
+  bottom: 8px;
+  margin: 0;
+  color: #bbcdc2;
+  font: 400 9px/1.3 var(--font-mono);
+  letter-spacing: 0.035em;
+  pointer-events: none;
+}
+@media (min-width: 541px) and (max-width: 1023px) {
+  .field-cover .field-cover-place {
+    bottom: 4px;
+  }
 }
 
 .field-cover-label,
@@ -478,6 +498,13 @@
   }
 }
 @media (max-width: 900px) {
+  .field-cover-summary,
+  .field-example-link {
+    text-shadow:
+      0 0 1px #102f2c,
+      0 0 2px #102f2c,
+      0 1px 2px #102f2c;
+  }
   .field-home {
     padding: 25px 20px 65px;
   }
@@ -544,23 +571,33 @@
 }
 @media (max-width: 540px) {
   .field-cover {
+    --atlas-position-x: 70%;
+    --atlas-position-y: 50%;
     align-items: flex-start;
     min-height: 340px;
   }
-  .field-cover-art {
+  .field-cover-art,
+  .landscape-frame {
     inset: auto 0 0 auto;
     width: 84%;
     height: 75%;
-    object-position: 70% 50%;
   }
   .field-cover::before {
     background:
       linear-gradient(180deg, #102f2c 4%, rgb(16 47 44 / 99%) 26%, rgb(16 47 44 / 50%) 65%, rgb(16 47 44 / 12%)),
       linear-gradient(90deg, #102f2c 0%, rgb(16 47 44 / 94%) 16%, rgb(16 47 44 / 55%) 45%, transparent 76%);
+    mask-image:
+      linear-gradient(#000 22%, transparent 58%),
+      linear-gradient(90deg, #000 40%, rgb(0 0 0 / 94%) 64%, rgb(0 0 0 / 57%) 85%, rgb(0 0 0 / 50%));
   }
   .field-cover-content {
     width: 100%;
     padding: 24px 22px 46px;
+  }
+  .field-cover .field-cover-place {
+    border-radius: 1px;
+    background: rgb(16 47 44 / 88%);
+    box-shadow: 0 0 0 3px rgb(16 47 44 / 88%);
   }
   .field-cover-summary {
     width: 82%;

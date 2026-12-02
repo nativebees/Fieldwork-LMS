@@ -10,13 +10,13 @@ It answers a sales enablement role that asks for learning personalized to each s
 
 This is a working product prototype with simulated coaching. It is not an Anthropic product, it uses no customer data and it makes no model call at runtime. `EVIDENCE.md` says exactly what is synthetic, what is scripted and what has not been tested.
 
-![Fieldwork overview with the discovery field guide and its five practice steps](docs/screenshots/field-overview.webp)
+![Fieldwork overview with the Mount San Jacinto tramway cover and five steps in the practice journey](docs/screenshots/field-overview.webp)
 
 ## Open the prototype
 
 For the hosted demo, open the [Field overview](https://nativebees.github.io/Fieldwork-LMS/) or jump directly to the [worked example](https://nativebees.github.io/Fieldwork-LMS/?example=worked#/review).
 
-The release handoff includes an editable project and a production build in `dist/`. To run that build in Cursor, open the project folder, then choose **Tasks: Run Task → Fieldwork: start preview**. The task uses Python 3. Choose **Simple Browser: Show** and enter `http://127.0.0.1:4173`. In a fresh Git checkout, run `npm ci` and `npm run build` first.
+To preview in Cursor, open the project folder and run `npm ci` followed by `npm run build`. Choose **Tasks: Run Task → Fieldwork: start preview** to serve `dist/` with Python 3. Choose **Simple Browser: Show** and enter `http://127.0.0.1:4173`.
 
 ## Two routes through Meridian Works
 

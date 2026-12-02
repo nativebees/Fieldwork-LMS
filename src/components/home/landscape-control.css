@@ -1,0 +1,30 @@
+.landscape-control {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgb(233 235 210 / 48%);
+  border-radius: 50%;
+  background: rgb(16 47 44 / 80%);
+  color: #f3f3dd;
+}
+.landscape-control:focus-visible {
+  outline: 2px solid #fff8e9;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .landscape-control:hover {
+    background: #163c34;
+    border-color: #dae4cd;
+  }
+}
+@media (pointer: coarse) {
+  .landscape-control::after {
+    position: absolute;
+    inset: -7px;
+    content: '';
+  }
+}

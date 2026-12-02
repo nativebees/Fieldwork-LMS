@@ -81,7 +81,7 @@ try {
   await expect(page.getByTestId('preview-lesson-title')).toHaveText('Map a reviewable workflow');
 
   for (const path of assets) assert.ok(path.startsWith(base.pathname), `Unexpected root-relative asset: ${path}`);
-  for (const extension of ['.js', '.css', '.woff2', 'field-atlas.webp']) {
+  for (const extension of ['.js', '.css', '.woff2', 'san-jacinto.webp']) {
     assert.ok(
       [...assets].some((path) => path.endsWith(extension)),
       `Missing network response for ${extension}`,

@@ -81,7 +81,7 @@ Keyboard users get the same actions. The drag handle is a focusable button: spac
 
 Nothing replaces the author's work without consent. Every tailoring action and every change suggested by the customer's constraint opens a preview that lists each change, and the author applies or cancels it. Removing a lesson shows an undo bar that stays until dismissed.
 
-Motion answers an action. Bars draw when a report section opens, headline figures count up once, a revealed stage rises into place over about half a second, and collapsible sections open by animating their height. There is one unprompted moment in the whole app: on the welcome page the bars draw and the standout row selects itself. Sections do not fade in on scroll and cards do not lift on hover. `prefers-reduced-motion` reduces all of it to nothing, including the drop animation, the count-up and Pip's blink.
+Bars draw when a report section opens, headline figures count up once, a revealed stage rises into place over about half a second, and collapsible sections open by animating their height. On the overview, the aerial tram crosses Mount San Jacinto and the turbines turn on the desert floor. The pause button holds the scene in place. With reduced motion enabled, the illustration opens with the tram and turbines at rest. Arrow movement on the overview links also follows this preference.
 
 Dialogs and drawers trap focus, close on escape or backdrop click and return focus to the control that opened them.
 
