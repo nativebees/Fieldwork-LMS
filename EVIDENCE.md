@@ -1,6 +1,6 @@
 # Evidence
 
-What in Fieldwork is synthetic, what is scripted, what is optional and off, and what has not been tested. Written 2026-11-25 and updated 2026-11-30 for version 0.2.
+What in Fieldwork is synthetic, what is scripted, what is optional and off, and what has not been tested. Written 2026-11-25. The local hiring-review revision was checked on 2026-12-01.
 
 ## Synthetic data
 
@@ -65,7 +65,7 @@ Five of the six original references were fetched and read on 2026-11-25 during t
 | Smart reports help article (support.claude.com)                         | Read on 2026-11-30                                         |
 | Role posting (job-boards.greenhouse.io)                                 | Not fetched. Sean supplied the posting text on 2026-11-25. |
 
-The role posting's host was unreachable from the build environment. Its summary in the knowledge pack was written from the text Sean supplied, and the entry says so. One entry has no review date: a synthetic, undated field note. It is cited by the account guidance and by the generic Skill lesson so the interface can show advice that leans on an unreviewed source.
+The original build used the posting text Sean supplied. The local hiring-review revision cross-checked that mapping against the linked Greenhouse listing on 2026-12-01. One entry has no review date: a synthetic, undated field note. It is cited by the account guidance and by the generic Skill lesson so the interface can show advice that leans on an unreviewed source.
 
 ## Where current documentation differs from the brief or the fixture
 
@@ -80,13 +80,17 @@ These are observations from the pages read on 2026-11-25. The synthetic demo was
 
 ## What the tests show
 
-Run on 2026-11-30 in the build environment (Linux, Node 22, Chromium via Playwright 1.63).
+Run on 2026-12-01 in the local review environment using Linux, Node 24.22.3 and Chromium via Playwright 1.63.
 
 | Suite                             | Result                                               |
 | --------------------------------- | ---------------------------------------------------- |
 | Unit tests, `npm test`            | 119 passed in 15 files                               |
-| Browser tests, `npm run test:e2e` | 11 passed: 10 at 1440×900 and 1 on a Pixel 7 profile |
+| Browser tests, `npm run test:e2e` | 12 passed, including 11 desktop cases and 1 on a Pixel 7 profile |
 | Typecheck and production build    | Pass                                                 |
+
+The local review session adds one browser test for entering the worked example and returning to an independent, saved seller profile. The example’s decisions, revisions and practice attempt are replayed through the application’s reducer. Its follow-up measurements remain proposed.
+
+Screenshots in the local package were captured from the production build on 2026-12-01. The self-contained HTML was also exercised in an offline browser context. The Cursor preview task served the packaged app locally. The remote Cursor editor required sign-in.
 
 The definition of done maps to tests as follows.
 
@@ -137,5 +141,5 @@ The version 0.2 additions are covered as follows: the staged Signal page in the 
 3. Add one genuine Claude call behind a server-side route, as described in `docs/LIVE_COACHING.md`. The guide dock is the natural first place, since its live provider is already written. It is the largest gap between the demo and the role, and a static host cannot hold the key.
 4. Create a GoatCounter site and set the `GOATCOUNTER_CODE` repository variable if visit counts are wanted.
 5. Compare the Smart Report card with a real report and correct anything that reads wrong to someone who uses the feature.
-6. Recheck the fetched sources and re-read the role posting, then update the dates in `src/fixtures/knowledge.ts`.
+6. Recheck the other product sources as they change. The role posting was reviewed for the local revision.
 7. Remove the `noindex` tag from `index.html` when the site is ready to be shared widely.

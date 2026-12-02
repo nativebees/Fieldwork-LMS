@@ -11,12 +11,12 @@ import type { CheckStatus } from '../../rules/program';
 type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'quiet-danger';
 
 const BUTTON_BASE =
-  'inline-flex items-center justify-center gap-1.5 rounded-full font-semibold leading-none whitespace-nowrap select-none ' +
+  'inline-flex items-center justify-center gap-1.5 rounded-md font-semibold leading-none whitespace-nowrap select-none ' +
   'transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:translate-y-px ' +
   'disabled:pointer-events-none disabled:opacity-45';
 
 const BUTTON_VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-ink text-canvas border border-ink hover:bg-[#2b2b29]',
+  primary: 'bg-ink text-canvas border border-ink hover:bg-[#304c3c]',
   accent: 'bg-terracotta-deep text-paper border border-terracotta-deep hover:bg-[#93401f] hover:border-[#93401f]',
   secondary: 'bg-paper text-ink border border-control hover:border-ink hover:bg-surface-soft',
   ghost: 'bg-transparent text-ink-2 border border-transparent hover:bg-surface hover:text-ink',

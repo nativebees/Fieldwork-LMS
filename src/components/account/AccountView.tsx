@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, ChevronDown, CircleAlert, RefreshCw, TriangleAlert } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronDown, CircleAlert, MapPin, RefreshCw, TriangleAlert } from 'lucide-react';
 import { ACCOUNT, OBSERVATION_WINDOW, SELLER_PROFILES, SNAPSHOT_LABEL } from '../../fixtures/account';
 import { cn } from '../../lib/cn';
 import { daysBetween, formatDate, formatDateRange } from '../../lib/format';
@@ -20,6 +20,7 @@ import { CohortTable } from './CohortTable';
 import { EvidenceDrawer } from './EvidenceDrawer';
 import { RecommendationCard } from './RecommendationCard';
 import { SmartReportCard } from './SmartReportCard';
+import './field-pages.css';
 
 /**
  * Step 1 of the guide. The page opens on the customer's Smart Report and nothing
@@ -71,7 +72,7 @@ function ConversationPlan({ hypothesis, onOpenEvidence }: { hypothesis: Learning
       <p className="mt-3 max-w-[60ch] text-[15.5px] leading-relaxed text-ink-2">{g.objective}</p>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
-        <figure className="rounded-[20px] bg-ink px-6 py-6 text-canvas">
+        <figure className="field-question rounded-xl px-6 py-6 text-canvas">
           <figcaption className="text-[13px] text-canvas/70">A question worth asking</figcaption>
           <blockquote className="font-display mt-2 text-[24px] leading-[1.25] text-canvas" data-testid="next-decision-question">
             “{g.question}”
@@ -144,7 +145,7 @@ export function AccountView() {
   const dock = useGuideDock();
   const decision = state.decisions[PRIMARY_RECOMMENDATION_ID];
   const [evidenceFor, setEvidenceFor] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>();
   const [planned, setPlanned] = useState(false);
   const [restOpen, setRestOpen] = useState(false);
 
@@ -183,48 +184,63 @@ export function AccountView() {
   const evidenceCohort = evidenceHypothesis ? (cohorts.find((c) => c.id === evidenceHypothesis.cohortId) ?? null) : null;
 
   // A recorded call means the visitor has been through every stage already.
-  const activeWorkstream = selected ?? (decision ? summary.focus.id : null);
+  const defaultWorkstream = decision ? summary.focus.id : null;
+  const activeWorkstream = selected === undefined ? defaultWorkstream : selected;
   const focusOpen = activeWorkstream === summary.focus.id;
   const planOpen = focusOpen && (planned || Boolean(decision));
   const sponsor = ACCOUNT.sponsor.name.split(' ')[0];
 
   return (
-    <div className="mx-auto max-w-[1040px] px-4 pt-10 pb-28 sm:px-6 sm:pt-14">
-      <header>
-        <h1 className="font-display max-w-[18ch] text-[40px] sm:text-[52px]">Make the next customer conversation useful.</h1>
-        <p className="mt-4 max-w-[62ch] text-[16.5px] leading-relaxed text-ink-2">
-          {sponsor} shared {report.scope.name}’s Smart Report ahead of your adoption review on {formatDate(ACCOUNT.crm.nextMeeting.date)}.
-          Find the one signal worth a conversation.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <ProfileSwitch />
-          <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2" data-testid="flow-of-work">
-            <Tag tone="ochre">Simulated CRM</Tag>
-            Opens from {ACCOUNT.crm.surface.charAt(0).toLowerCase() + ACCOUNT.crm.surface.slice(1)},{' '}
-            {daysBetween(ACCOUNT.crm.asOf, ACCOUNT.crm.nextMeeting.date)} days before the review
+    <div className="field-page field-account">
+      <header className="field-signal-header">
+        <div>
+          <p className="field-step">
+            <span className="field-step-mark" aria-hidden="true" /> Step 01 / 05 <span aria-hidden="true">·</span> Signal
+          </p>
+          <h1 className="field-title">
+            Make the next customer conversation <em>useful.</em>
+          </h1>
+          <p className="field-intro">
+            {sponsor} shared {report.scope.name}’s Smart Report. Choose the workstream you would ask about in the adoption review.
           </p>
         </div>
+        <aside className="field-meeting" aria-label="Meeting context" data-testid="flow-of-work">
+          <span className="field-mono">
+            <MapPin size={13} aria-hidden="true" /> Simulated CRM
+          </span>
+          <p className="field-meeting-name">{ACCOUNT.name}</p>
+          <p className="field-meeting-detail">
+            <CalendarDays size={14} aria-hidden="true" /> {ACCOUNT.crm.stage} · {formatDate(ACCOUNT.crm.nextMeeting.date)}
+          </p>
+          <p className="field-meeting-timing">
+            Meeting prep, {daysBetween(ACCOUNT.crm.asOf, ACCOUNT.crm.nextMeeting.date)} days before the review
+          </p>
+        </aside>
       </header>
+      <div className="field-profile-bar">
+        <ProfileSwitch />
+      </div>
 
-      <div className="mt-8">
+      <div>
         <SmartReportCard
           report={report}
           summary={summary}
           selected={activeWorkstream}
           onSelect={(id) => {
             setSelected(id);
-            announce(id === summary.focus.id ? 'Workstream opened. The next step is below the report.' : 'Workstream opened.');
+            if (id === null) announce('Workstream closed.');
+            else
+              announce(
+                id === summary.focus.id ? 'Campaign briefs opened. Choose Interpret this signal to continue.' : 'Workstream opened.',
+              );
           }}
         />
-        {!focusOpen && (
-          <p className="mt-4 text-center text-[14px] text-ink-2" data-testid="stage-hint">
-            Start with the report. Choose the workstream that stands out to open it.
-          </p>
-        )}
       </div>
 
-      <Stage show={focusOpen} className="mt-14" testId="stage-read">
-        <h2 className="font-display text-[30px] sm:text-[38px]">Read it like a seller.</h2>
+      <Stage show={focusOpen} className="field-decision-panel" testId="stage-read" scroll={false}>
+        <h2 id="field-signal-reading" tabIndex={-1} className="font-display scroll-mt-24 text-[30px] sm:text-[38px]">
+          Read it like a seller.
+        </h2>
         <dl className="mt-5 border-t border-rule-strong">
           {[
             { term: 'The report shows', body: <p>{primary.signal}</p> },
@@ -279,7 +295,7 @@ export function AccountView() {
         </div>
       </Stage>
 
-      <Stage show={planOpen} className="mt-14" testId="stage-plan">
+      <Stage show={planOpen} className="field-decision-panel" testId="stage-plan">
         <ConversationPlan hypothesis={primary} onOpenEvidence={() => setEvidenceFor(primary.id)} />
         <div className="mt-8">
           <h3 className="font-display mb-3 text-[22px]">Before you rehearse, make your call.</h3>

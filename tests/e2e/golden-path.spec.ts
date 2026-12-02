@@ -365,7 +365,7 @@ test.describe('golden path', () => {
     /* Reset returns to the default demo */
     await page.getByTestId('open-reset').click();
     await page.getByTestId('reset-everything').click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn a Smart Report into the next conversation worth having.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Field overview');
     await page.getByTestId('nav-studio').click();
     await expect(page.getByTestId('studio-title')).toHaveText('Reusable campaign briefs');
     expect(await lessonTitles(page)).toEqual([
@@ -520,9 +520,9 @@ test.describe('golden path', () => {
 test.describe('welcome page and guide dock', () => {
   test('the welcome page shows the idea working and starts the guide', async ({ page }) => {
     await openDemo(page, '/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn a Smart Report into the next conversation worth having.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Field overview');
     await expect(page.getByText('Independent portfolio concept by Sean Gillespie')).toBeVisible();
-    // One orchestrated moment: the standout workstream is picked and its question appears.
+    // The highest-volume workstream opens with its discovery question.
     await expect(page.getByTestId('hero-question')).toContainText('last campaign brief');
     const first = await page.getByTestId('hero-question').textContent();
     await page.getByTestId('hero-row-email-sequences').click();

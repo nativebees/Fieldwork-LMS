@@ -2,6 +2,10 @@
 
 A script for an interview demonstration. The spoken lines total about 250 words, which is a brisk but workable pace for 90 seconds.
 
+## Self-guided review
+
+From Field overview choose **View worked example** to inspect a completed decision and the revised plan. The sample follows the same rules as a fresh practice session. **Return to my workspace** takes you back to your own work. For a live walkthrough of the discovery moment, use the sequence below.
+
 ## Before you start
 
 Stage the demo so the reveal happens live and nothing else needs typing.

@@ -24,14 +24,14 @@ const SURFACES = ['canvas', 'paper', 'surface-soft'];
 describe('colour tokens', () => {
   it('uses the specified base palette', () => {
     expect(tokens).toMatchObject({
-      canvas: '#faf9f5',
+      canvas: '#f8f8f2',
       paper: '#ffffff',
-      ink: '#141413',
-      'ink-2': '#5c5b57',
-      rule: '#e5e2dc',
-      surface: '#e8e6dc',
-      terracotta: '#d97757',
-      sage: '#788c5d',
+      ink: '#1d332c',
+      'ink-2': '#53625a',
+      rule: '#dce1d7',
+      surface: '#e4e8df',
+      terracotta: '#cc7651',
+      sage: '#759681',
     });
   });
 

@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "verify:pages": "node scripts/verify-pages.mjs",
     "check": "npm run typecheck && npm run test && npm run build",
     "format": "prettier --write .",
     "lint:format": "prettier --check ."

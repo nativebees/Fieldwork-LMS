@@ -1,5 +1,8 @@
 # Design
 
+The local hiring-review edition uses an illustrated field guide, a persistent workspace sidebar and a compact mobile step bar. The overview has two entry points: a fresh practice session and a worked example. The current colour tokens and contrast checks live in `src/styles/index.css` and `src/styles/tokens.test.ts`. The original design rationale below records the v0.2 visual system.
+
+
 Fieldwork is a guide with a warm editorial voice: paper surfaces, a strong serif hierarchy, generous space and one thing to do at a time. Version 0.2 kept the palette and type from the first build and changed the shape. Controls are pills, working surfaces have soft corners, and each page opens on a single focal point. These are Fieldwork's own choices, inspired by Claude's visual language. They are not a reproduction of Anthropic's website or an assertion about official typography.
 
 ## Tokens

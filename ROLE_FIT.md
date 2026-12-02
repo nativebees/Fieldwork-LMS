@@ -2,7 +2,7 @@
 
 Fieldwork was built as a response to one role: Head of Enablement Experience & Innovation at Anthropic. This note maps what the posting asks for to what the prototype shows, and it is just as specific about what the prototype does not show.
 
-The mapping was written from the posting text Sean supplied on 2026-11-25. The choices here are derived from that public posting. They do not describe Anthropic's internal systems.
+The original mapping used the posting text Sean supplied on 2026-11-25. The local hiring-review edition was checked against the [public posting](https://job-boards.greenhouse.io/anthropic/jobs/5461190008) on 2026-12-01. The choices here are derived from that public posting. They do not describe Anthropic's internal systems.
 
 ## The posting in one sentence
 

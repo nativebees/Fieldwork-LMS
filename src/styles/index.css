@@ -51,37 +51,37 @@
   --color-current: currentColor;
 
   /* Surfaces */
-  --color-canvas: #faf9f5;
+  --color-canvas: #f8f8f2;
   --color-paper: #ffffff;
-  --color-surface: #e8e6dc;
-  --color-surface-soft: #f3f1ea;
+  --color-surface: #e4e8df;
+  --color-surface-soft: #f0f2e9;
 
   /* Ink */
-  --color-ink: #141413;
-  --color-ink-2: #5c5b57;
-  --color-ink-3: #6e6c66;
+  --color-ink: #1d332c;
+  --color-ink-2: #53625a;
+  --color-ink-3: #606b62;
 
   /* Rules and control borders */
-  --color-rule: #e5e2dc;
-  --color-rule-strong: #cfcbc2;
-  --color-control: #8f8c84;
+  --color-rule: #dce1d7;
+  --color-rule-strong: #c3cbc0;
+  --color-control: #829185;
 
   /* Accents. The base hues are for marks and selected states only. */
-  --color-terracotta: #d97757;
-  --color-terracotta-deep: #a8482a;
-  --color-terracotta-wash: #fbeee8;
-  --color-sage: #788c5d;
-  --color-sage-deep: #4c6035;
-  --color-sage-wash: #eef2e7;
+  --color-terracotta: #cc7651;
+  --color-terracotta-deep: #984524;
+  --color-terracotta-wash: #f9eade;
+  --color-sage: #759681;
+  --color-sage-deep: #365c49;
+  --color-sage-wash: #e6efe5;
   --color-ochre-deep: #7a5a12;
   --color-ochre-wash: #f7efd9;
 
   /* Chart palette. Fixed order, validated for colour-vision deficiency. */
-  --color-chart-focus: #d97757;
-  --color-chart-project: #3f74ad;
-  --color-chart-skill: #7a9a3e;
-  --color-chart-other: #b0aea5;
-  --color-chart-inactive: #e8e6dc;
+  --color-chart-focus: #cc7651;
+  --color-chart-project: #4d7283;
+  --color-chart-skill: #658953;
+  --color-chart-other: #9caea3;
+  --color-chart-inactive: #e4e8df;
 
   --font-serif: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -90,7 +90,7 @@
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-lg: 12px;
   --radius-xl: 24px;
   --radius-full: 999px;
 
@@ -263,7 +263,7 @@
   }
 
   ::selection {
-    background: #f1cfc0;
+    background: #cfe2d1;
     color: var(--color-ink);
   }
 
@@ -430,4 +430,25 @@
 @utility scroll-quiet {
   scrollbar-width: thin;
   scrollbar-color: var(--color-rule-strong) transparent;
+}
+
+.fw-example-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2.5rem);
+  background: #e0eddd;
+  color: #224735;
+  border-bottom: 1px solid #bed1bd;
+  font-size: 0.8rem;
+}
+.fw-example-notice strong {
+  margin-right: 0.55rem;
+}
+.fw-example-notice a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

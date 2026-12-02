@@ -1,20 +1,18 @@
-import { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ArrowDownRight, ArrowRight, ChartNoAxesColumnIncreasing, ChevronRight, Database, ShieldCheck } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { formatDate, formatDateRange } from '../../lib/format';
 import { percent } from '../../rules/analytics';
 import { formatCount, formatUsd, totalOf, type SmartReportSummary } from '../../rules/smartReport';
 import type { SmartReport, SmartReportCount } from '../../types';
-import { Collapse, CountUp } from '../ui/motion';
-import { Tag } from '../ui/primitives';
+import { CountUp } from '../ui/motion';
 
 /**
  * A synthetic Smart Report. The sections, units and sharing rules follow the
  * documented feature. The layout is Fieldwork's own and the numbers are invented,
  * which the card says on its face.
  *
- * Marks follow the validated chart palette: terracotta for sessions, blue for
- * spend. Every bar has its figure beside it, so nothing is read by colour alone.
+ * The session and spend marks share a scale. Each has a numeric label.
  */
 
 type TabId = 'workstreams' | 'outcomes' | 'pain-points' | 'recommendations';
@@ -92,88 +90,112 @@ interface Props {
   report: SmartReport;
   summary: SmartReportSummary;
   selected: string | null;
-  onSelect: (workstreamId: string) => void;
+  onSelect: (workstreamId: string | null) => void;
 }
 
 export function SmartReportCard({ report, summary, selected, onSelect }: Props) {
   const [tab, setTab] = useState<TabId>('workstreams');
-  const maxShare = Math.max(...summary.workstreams.flatMap((w) => [w.sessionShare, w.spendShare]));
-  const selectedRow = summary.workstreams.find((w) => w.id === selected) ?? null;
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const largestShare = Math.max(0, ...summary.workstreams.flatMap((w) => [w.sessionShare, w.spendShare]));
+  const chartLimit = Math.max(10, Math.ceil(largestShare / 10) * 10);
 
   return (
-    <section
-      className="overflow-hidden rounded-[20px] border border-rule-strong bg-paper shadow-float"
-      aria-labelledby="smart-report-title"
-      data-testid="smart-report"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-soft px-5 py-2.5 sm:px-6">
-        <p className="flex items-center gap-1 text-[12.5px] text-ink-2">
-          Analytics <ChevronRight size={13} aria-hidden="true" /> Smart reports
-        </p>
-        <Tag tone="ochre" title="The structure follows the documented feature. The numbers and layout are Fieldwork’s.">
-          Synthetic report, modeled on the real feature
-        </Tag>
-      </div>
-
-      <div className="px-5 pt-5 sm:px-6">
-        <h2 id="smart-report-title" className="font-display text-[26px]">
+    <section className="field-smart-report" aria-labelledby="smart-report-title" data-testid="smart-report">
+      <header className="field-report-head">
+        <div className="field-report-labels">
+          <p className="field-mono">
+            <ChartNoAxesColumnIncreasing size={15} aria-hidden="true" /> Smart report
+          </p>
+          <span className="field-report-source" title="The numbers and layout are Fieldwork’s.">
+            <Database size={12} aria-hidden="true" /> Synthetic report, modeled on the real feature
+          </span>
+        </div>
+        <h2 id="smart-report-title" className="field-report-title">
           {report.title}
         </h2>
-        <p className="mt-1.5 text-[13px] leading-snug text-ink-2" data-testid="smart-report-scope">
-          {report.scope.name} department, {report.products.join(', ')}. {formatDateRange(report.period.start, report.period.end)},{' '}
-          {report.period.days} days. Shared by {report.sharedBy.name} ({report.sharedBy.role}) on {formatDate(report.generatedOn)}, with
-          attribution to individuals {report.attribution}.
+        <p className="field-report-meta" data-testid="smart-report-scope">
+          {report.products.join(', ')} · {formatDateRange(report.period.start, report.period.end)} · {report.period.days} days. Shared by{' '}
+          {report.sharedBy.name} ({report.sharedBy.role}) on {formatDate(report.generatedOn)}, with attribution to individuals{' '}
+          {report.attribution}.
         </p>
-
-        <dl className="mt-5 grid grid-cols-3 divide-x divide-rule border-y border-rule">
+        <dl className="field-metrics">
           {[
             { label: 'Sessions analysed', node: <CountUp value={summary.sessions} /> },
             { label: 'Spend at list price', node: <CountUp value={summary.spendUsd} format={(n) => formatUsd(n)} /> },
             { label: 'Average per session', node: <CountUp value={summary.avgSpendUsd} format={(n) => formatUsd(n, 2)} /> },
-          ].map((stat, i) => (
-            <div key={stat.label} className={cn('py-3.5', i > 0 && 'pl-4 sm:pl-6')}>
-              <dt className="text-[12.5px] text-ink-2">{stat.label}</dt>
-              <dd className="mt-0.5 text-[24px] leading-tight font-semibold sm:text-[28px]">{stat.node}</dd>
+          ].map((stat) => (
+            <div key={stat.label}>
+              <dt>{stat.label}</dt>
+              <dd>{stat.node}</dd>
             </div>
           ))}
         </dl>
-      </div>
+      </header>
 
-      <div role="tablist" aria-label="Report sections" className="scroll-quiet mt-4 flex gap-1 overflow-x-auto px-4 sm:px-5">
-        {TABS.map((t) => (
+      <div role="tablist" aria-label="Report sections" className="field-tabs">
+        {TABS.map((t, index) => (
           <button
             key={t.id}
+            ref={(element) => {
+              tabRefs.current[index] = element;
+            }}
             type="button"
             role="tab"
             id={`report-tab-${t.id}`}
+            tabIndex={tab === t.id ? 0 : -1}
+            onKeyDown={(event) => {
+              const next = {
+                ArrowRight: (index + 1) % TABS.length,
+                ArrowLeft: (index + TABS.length - 1) % TABS.length,
+                Home: 0,
+                End: TABS.length - 1,
+              }[event.key];
+              if (next === undefined) return;
+              event.preventDefault();
+              setTab(TABS[next].id);
+              tabRefs.current[next]?.focus();
+            }}
             aria-selected={tab === t.id}
             aria-controls="report-panel"
             onClick={() => setTab(t.id)}
             data-testid={`report-tab-${t.id}`}
-            className={cn(
-              'rounded-full px-3.5 py-1.5 text-[13px] whitespace-nowrap transition-colors duration-200',
-              tab === t.id ? 'bg-ink font-semibold text-canvas' : 'text-ink-2 hover:bg-surface-soft hover:text-ink',
-            )}
           >
             {t.label}
           </button>
         ))}
       </div>
 
-      <div id="report-panel" role="tabpanel" aria-labelledby={`report-tab-${tab}`} className="px-5 pt-4 pb-5 sm:px-6" key={tab}>
+      <div id="report-panel" role="tabpanel" aria-labelledby={`report-tab-${tab}`} className="field-report-panel" key={tab}>
         {tab === 'workstreams' && (
           <div className="animate-fade">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[13px] text-ink-2">Share of sessions and share of spend, side by side. Choose a workstream to open it.</p>
-              <ul className="flex gap-4 text-[12.5px] text-ink-2" aria-label="Legend">
+              <p className="field-chart-heading">Usage by workstream</p>
+              <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-ink-2" aria-label="Legend">
+                <li className="field-chart-scale">Scale 0–{chartLimit}%</li>
                 <li className="flex items-center gap-1.5">
-                  <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px] bg-chart-focus" /> Sessions
+                  <span aria-hidden="true" className="field-chart-sessions h-2.5 w-2.5 rounded-[3px]" /> Sessions
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px] bg-chart-project" /> Spend
+                  <span aria-hidden="true" className="field-chart-spend h-2.5 w-2.5 rounded-[3px]" /> Spend
                 </li>
               </ul>
             </div>
+            {!selected && (
+              <p className="field-case-hint">
+                Compare shares of sessions and spend. For the guided case, open{' '}
+                <button
+                  className="field-inline-action"
+                  type="button"
+                  onClick={() => {
+                    onSelect(summary.focus.id);
+                    document.getElementById(`workstream-${summary.focus.id}`)?.focus();
+                  }}
+                >
+                  {summary.focus.label}
+                </button>
+                .
+              </p>
+            )}
             <ul className="flex flex-col">
               {summary.workstreams.map((w, i) => {
                 const on = selected === w.id;
@@ -181,29 +203,25 @@ export function SmartReportCard({ report, summary, selected, onSelect }: Props) 
                   <li key={w.id}>
                     <button
                       type="button"
-                      aria-pressed={on}
-                      onClick={() => onSelect(w.id)}
+                      onClick={() => onSelect(on ? null : w.id)}
+                      id={`workstream-${w.id}`}
+                      aria-expanded={on}
                       data-testid={`ws-${w.id}`}
-                      className={cn(
-                        'grid w-full grid-cols-1 items-center gap-x-5 gap-y-1.5 rounded-xl px-3 py-2.5 text-left transition-colors duration-200 sm:grid-cols-[210px_minmax(0,1fr)_92px]',
-                        on ? 'bg-terracotta-wash' : 'hover:bg-surface-soft',
-                      )}
+                      className="field-workstream-row"
                     >
-                      <span className={cn('text-[14px]', on && 'font-semibold')}>{w.label}</span>
+                      <span className="field-workstream-name">
+                        <ChevronRight size={14} aria-hidden="true" /> {w.label}
+                      </span>
                       <span className="flex flex-col gap-1">
                         {[
-                          { share: w.sessionShare, className: 'bg-chart-focus', label: 'sessions' },
-                          { share: w.spendShare, className: 'bg-chart-project', label: 'spend' },
+                          { share: w.sessionShare, className: 'field-chart-sessions', label: 'sessions' },
+                          { share: w.spendShare, className: 'field-chart-spend', label: 'spend' },
                         ].map((bar) => (
                           <span key={bar.label} className="flex items-center gap-2">
-                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface">
+                            <span className="field-chart-track">
                               <span
-                                className={cn(
-                                  'origin-bar block h-full rounded-full transition-opacity duration-300',
-                                  bar.className,
-                                  selected !== null && !on && 'opacity-45',
-                                )}
-                                style={{ width: `${(bar.share / maxShare) * 100}%`, ['--i' as string]: i }}
+                                className={cn('origin-bar block h-full rounded-full transition-opacity duration-300', bar.className)}
+                                style={{ width: `${(bar.share / chartLimit) * 100}%`, ['--i' as string]: i }}
                               />
                             </span>
                             <span className="tabular w-9 text-right text-[12px] text-ink-2">{bar.share}%</span>
@@ -212,52 +230,71 @@ export function SmartReportCard({ report, summary, selected, onSelect }: Props) 
                       </span>
                       <span className="tabular text-[13px] text-ink-2 sm:text-right">{formatCount(w.sessions)} sessions</span>
                     </button>
+                    {on && (
+                      <div className="field-drilldown animate-fade" data-testid="ws-drilldown">
+                        <p className="text-[14px]">
+                          <span className="font-semibold">{w.label}.</span>{' '}
+                          <span className="tabular text-ink-2">
+                            {formatCount(w.sessions)} sessions, {formatUsd(w.spendUsd)} at list price, {formatUsd(w.avgSpendUsd, 2)} a
+                            session.
+                          </span>
+                        </p>
+                        {w.isFocus ? (
+                          <button
+                            className="field-next-reading"
+                            type="button"
+                            onClick={() => document.getElementById('field-signal-reading')?.focus()}
+                          >
+                            Interpret this signal <ArrowDownRight size={14} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          <button
+                            className="field-next-reading"
+                            type="button"
+                            onClick={() => {
+                              onSelect(summary.focus.id);
+                              document.getElementById(`workstream-${summary.focus.id}`)?.focus();
+                            }}
+                          >
+                            Explore {summary.focus.label.toLowerCase()} <ArrowRight size={14} aria-hidden="true" />
+                          </button>
+                        )}
+                        {w.isFocus ? (
+                          <div className="mt-4 grid gap-x-8 gap-y-5 lg:grid-cols-2">
+                            <div>
+                              <p className="eyebrow mb-2">Task outcomes</p>
+                              <Outcomes counts={report.focus.outcomes} label={`Task outcomes for ${w.label}`} />
+                              <p className="eyebrow mt-5 mb-2">Most common pain points</p>
+                              <RankedCounts counts={report.focus.painPoints} of={w.sessions} />
+                            </div>
+                            <div>
+                              <p className="eyebrow mb-2">Sessions, ranked by cost</p>
+                              <ul className="flex flex-col gap-2.5">
+                                {report.focus.sessions.map((session) => (
+                                  <li key={session.id} className="rounded-xl border border-rule bg-paper px-3.5 py-3">
+                                    <p className="text-[13px] leading-snug">{session.summary}</p>
+                                    <p className="tabular mt-1.5 text-[12px] text-ink-2">
+                                      User, {session.product}, {formatDate(session.date)}, {session.outputType},{' '}
+                                      {formatUsd(session.costUsd, 2)}
+                                    </p>
+                                  </li>
+                                ))}
+                              </ul>
+                              <p className="mt-2 text-[12px] text-ink-2">Attribution is off, so each session shows “User”.</p>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="mt-2 text-[13px] text-ink-2">
+                            This demo follows one workstream in depth. Continue with {summary.focus.label.toLowerCase()} to prepare your
+                            conversation.
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </li>
                 );
               })}
             </ul>
-
-            <Collapse open={selectedRow !== null}>
-              {selectedRow && (
-                <div className="mt-3 rounded-2xl border border-rule bg-canvas px-4 py-4 sm:px-5" data-testid="ws-drilldown">
-                  <p className="text-[14px]">
-                    <span className="font-semibold">{selectedRow.label}.</span>{' '}
-                    <span className="tabular text-ink-2">
-                      {formatCount(selectedRow.sessions)} sessions, {formatUsd(selectedRow.spendUsd)} at list price,{' '}
-                      {formatUsd(selectedRow.avgSpendUsd, 2)} a session.
-                    </span>
-                  </p>
-                  {selectedRow.isFocus ? (
-                    <div className="mt-4 grid gap-x-8 gap-y-5 lg:grid-cols-2">
-                      <div>
-                        <p className="eyebrow mb-2">Task outcomes</p>
-                        <Outcomes counts={report.focus.outcomes} label={`Task outcomes for ${selectedRow.label}`} />
-                        <p className="eyebrow mt-5 mb-2">Most common pain points</p>
-                        <RankedCounts counts={report.focus.painPoints} of={selectedRow.sessions} />
-                      </div>
-                      <div>
-                        <p className="eyebrow mb-2">Sessions, ranked by cost</p>
-                        <ul className="flex flex-col gap-2.5">
-                          {report.focus.sessions.map((session) => (
-                            <li key={session.id} className="rounded-xl border border-rule bg-paper px-3.5 py-3">
-                              <p className="text-[13px] leading-snug">{session.summary}</p>
-                              <p className="tabular mt-1.5 text-[12px] text-ink-2">
-                                User, {session.product}, {formatDate(session.date)}, {session.outputType}, {formatUsd(session.costUsd, 2)}
-                              </p>
-                            </li>
-                          ))}
-                        </ul>
-                        <p className="mt-2 text-[12px] text-ink-2">Attribution is off, so each session shows “User”.</p>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="mt-2 text-[13px] text-ink-2">
-                      This demo follows one workstream in depth. {summary.focus.label} is the largest, so the guide opens that one.
-                    </p>
-                  )}
-                </div>
-              )}
-            </Collapse>
           </div>
         )}
 
@@ -305,8 +342,9 @@ export function SmartReportCard({ report, summary, selected, onSelect }: Props) 
         )}
       </div>
 
-      <p className="border-t border-rule bg-surface-soft px-5 py-2.5 text-[12px] leading-snug text-ink-2 sm:px-6">
-        Smart reports read a sample of transcripts in scope. They are not designed for evaluating individual performance.
+      <p className="field-report-foot">
+        <ShieldCheck size={14} aria-hidden="true" /> Smart reports read a sample of transcripts in scope. They are not designed for
+        evaluating individual performance.
       </p>
     </section>
   );
