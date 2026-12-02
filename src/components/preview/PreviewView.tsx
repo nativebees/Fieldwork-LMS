@@ -170,7 +170,7 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
         <>
           {!focusMode && (
             <header className="practice-reader-heading">
-              <p className="practice-kicker">04 / Preview · Learner view</p>
+              <p className="practice-kicker">Step 4 of 5, the learner’s view</p>
               <div className="flex flex-wrap items-center gap-2">
                 <ViewSwitch active="preview" />
                 <Button icon={<Maximize2 size={14} aria-hidden="true" />} onClick={() => onFocusMode(true)} data-testid="enter-focus">
@@ -261,7 +261,9 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
                                     data-status={p.status}
                                     className={cn(
                                       'flex items-start gap-2.5 rounded-sm px-2.5 py-2 no-underline transition-colors duration-150',
-                                      active ? 'bg-sage-wash shadow-[inset_3px_0_0_var(--color-sage-deep)]' : 'hover:bg-surface-soft',
+                                      active
+                                        ? 'bg-terracotta-wash shadow-[inset_3px_0_0_var(--color-terracotta)]'
+                                        : 'hover:bg-surface-soft',
                                     )}
                                   >
                                     <span className="mt-[3px] shrink-0">
@@ -296,7 +298,7 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="practice-kicker">
-                    Lesson {position} of {total} · {lesson.durationMin} min
+                    Lesson {position} of {total}, {lesson.durationMin} min
                   </p>
                   <button
                     type="button"

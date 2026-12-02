@@ -87,7 +87,7 @@ function Chooser({ stepId, options, staleChoice, onConfirm }: ChooserProps) {
     <fieldset ref={ref} tabIndex={-1} className="field-chooser animate-rise" data-testid={`step-${stepId}`}>
       <legend className="float-left mb-3 w-full">
         <span className="field-mono">
-          Turn {step.turn} · {step.heading.charAt(0).toLowerCase() + step.heading.slice(1)}
+          Turn {step.turn}, {step.heading.charAt(0).toLowerCase() + step.heading.slice(1)}
         </span>
         <span className="font-display mt-2 block text-[24px]">{step.prompt}</span>
       </legend>
@@ -218,7 +218,7 @@ export function RehearsalView() {
       <header>
         <p className="field-step">
           <span className="field-step-mark" aria-hidden="true" />
-          Step 02 / 05 <span aria-hidden="true">·</span> Rehearse
+          Step 2 of 5, Rehearse
         </p>
         <h1 className="field-title">
           Practise the conversation with <em>{SPONSOR_FIRST_NAME}.</em>
@@ -262,9 +262,7 @@ export function RehearsalView() {
             </p>
           )}
 
-          <p className="field-turn">
-            Turn 1 <span aria-hidden="true">/</span> Open and ask
-          </p>
+          <p className="field-turn">Turn 1, open and ask</p>
           <SponsorLine>{SPONSOR_OPENING_LINE}</SponsorLine>
 
           {REHEARSAL_STEP_ORDER.map((stepId) => {
@@ -274,11 +272,7 @@ export function RehearsalView() {
             const feedback = review.status === 'ready' ? review.value[stepId] : undefined;
             return (
               <div key={stepId} className="flex flex-col gap-5">
-                {stepId === 'followUp' && (
-                  <p className="field-turn">
-                    Turn 2 <span aria-hidden="true">/</span> Revise
-                  </p>
-                )}
+                {stepId === 'followUp' && <p className="field-turn">Turn 2, revise</p>}
                 {option ? (
                   <>
                     <SellerLine>{option.text}</SellerLine>

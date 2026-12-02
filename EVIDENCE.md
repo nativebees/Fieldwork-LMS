@@ -1,6 +1,6 @@
 # Evidence
 
-What in Fieldwork is synthetic, what is scripted, what is optional and off, and what has not been tested. Written 2026-11-25. The local hiring-review revision was checked on 2026-12-01.
+What in Fieldwork is synthetic, what is scripted, what is optional and off, and what has not been tested. Written 2026-11-25. The local hiring-review revision was checked on 2026-12-01, and the palette and label revision on 2026-12-02.
 
 ## Synthetic data
 
@@ -80,17 +80,20 @@ These are observations from the pages read on 2026-11-25. The synthetic demo was
 
 ## What the tests show
 
-Run on 2026-12-01 in the local review environment using Linux, Node 24.22.3 and Chromium via Playwright 1.63.
+Run on 2026-12-02 in the build environment using Linux, Node 22.23.5 and Chromium via Playwright 1.63.
 
-| Suite                             | Result                                               |
-| --------------------------------- | ---------------------------------------------------- |
-| Unit tests, `npm test`            | 119 passed in 15 files                               |
-| Browser tests, `npm run test:e2e` | 12 passed, including 11 desktop cases and 1 on a Pixel 7 profile |
-| Typecheck and production build    | Pass                                                 |
+| Suite                                    | Result                                                      |
+| ---------------------------------------- | ----------------------------------------------------------- |
+| Unit tests, `npm test`                   | 119 passed in 15 files                                      |
+| Browser tests, `npm run test:e2e`        | 14 passed: 12 desktop cases and 2 on a Pixel 7 profile      |
+| Typecheck and production build           | Pass                                                        |
+| Pages smoke test, `npm run verify:pages` | Pass against the local build served under `/Fieldwork-LMS/` |
 
 The local review session adds one browser test for entering the worked example and returning to an independent, saved seller profile. The example’s decisions, revisions and practice attempt are replayed through the application’s reducer. Its follow-up measurements remain proposed.
 
-Screenshots in the local package were captured from the production build on 2026-12-01. The self-contained HTML was also exercised in an offline browser context. The Cursor preview task served the packaged app locally. The remote Cursor editor required sign-in.
+The palette and label revision changed colours on every screen, so it was also checked with a wider one-off axe-core sweep at WCAG 2.1 AA: about forty states across desktop and a Pixel 7 profile, covering a fresh session, the worked example, each Smart Report tab, a chosen rehearsal answer, the sponsor's reveal and the open guide dock. It reported no violations at any impact level. That sweep is not part of the repository. The repository's own accessibility test covers the six views.
+
+The three screenshots in the README were retaken from the production build on 2026-12-02. Screenshots in the local package were captured from the production build on 2026-12-01. The self-contained HTML was also exercised in an offline browser context. The Cursor preview task served the packaged app locally. The remote Cursor editor required sign-in.
 
 The definition of done maps to tests as follows.
 

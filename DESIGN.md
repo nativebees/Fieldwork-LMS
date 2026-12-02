@@ -1,7 +1,6 @@
 # Design
 
-The local hiring-review edition uses an illustrated field guide, a persistent workspace sidebar and a compact mobile step bar. The overview has two entry points: a fresh practice session and a worked example. The current colour tokens and contrast checks live in `src/styles/index.css` and `src/styles/tokens.test.ts`. The original design rationale below records the v0.2 visual system.
-
+The current edition keeps the layout of the hiring-review revision: an illustrated field-guide cover, a persistent workspace sidebar and a compact step bar on phones. The overview has two entry points, a fresh practice session and a worked example. On 2026-12-02 its colours and labels were returned to the palette in the table below, which is the one the original brief set. "Colour roles in the current edition" says how each colour is used now. The sections after it record the v0.2 rationale, which still governs type, motion and interaction.
 
 Fieldwork is a guide with a warm editorial voice: paper surfaces, a strong serif hierarchy, generous space and one thing to do at a time. Version 0.2 kept the palette and type from the first build and changed the shape. Controls are pills, working surfaces have soft corners, and each page opens on a single focal point. These are Fieldwork's own choices, inspired by Claude's visual language. They are not a reproduction of Anthropic's website or an assertion about official typography.
 
@@ -29,13 +28,33 @@ All tokens live in `src/styles/index.css` under `@theme`. `src/styles/tokens.tes
 
 The base terracotta and sage are too light for small text (3.1:1 and 3.7:1 on white), which is why the deep variants exist. A test pins that fact.
 
+## Colour roles in the current edition
+
+The hiring-review revision arrived with a forest-green system: green ink, green-tinted surfaces, green active states and a green app tile for a logo. It was well made and it read as a different product family. The fix was a re-skin, with the layout, the artwork and the motion left alone. About 230 hardcoded colours in the revision's stylesheets were mapped back onto the tokens above by role.
+
+| Role                         | Colour                                  | Where                                                                                                                            |
+| ---------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Structure                    | Ink on ivory                            | Text, the sidebar, card outlines, primary buttons and every dark panel                                                           |
+| Selection and emphasis       | Clay                                    | The selected row, the chosen answer, the current tab, action links, the italic phrase in a page title, the active step's icon    |
+| A positive state             | Sage                                    | A completed step, a demonstrated criterion, a coaching note. Never a selected state                                              |
+| Synthetic or sample material | Ochre                                   | The worked-example banner and the "needs review" tags                                                                            |
+| Data                         | Terracotta for sessions, blue for spend | The Smart Report bars. Terracotta and green are never side by side, for the colour-vision reason given under "Status and colour" |
+
+Clay is the only accent, and it is rationed. Of the four dark panels in the journey, only the sponsor's reveal carries a clay label. The other three use muted ivory, so the reveal stays the one loud moment.
+
+The cover is a plate. The engraving has its own colours, a deep green night sky over an ochre mountain, and the panel behind the headline has to match the sky or a seam shows. So the plate keeps its green and the interface around it does not use green for anything structural. Text set on the plate is warm ivory, and the italic phrase in the headline is a light clay that picks up the mountain.
+
+Small labels are sentence case in the interface face. The revision used tracked uppercase monospace for every label, step counter and metric caption, which is the quickest way to make a page look generated. IBM Plex Mono now appears in one place, the export preview.
+
+The mark is three contour lines around a summit on an ink tile, with the summit drawn in clay. It is Fieldwork's own drawing. It is not derived from Anthropic's marks or from any other company's.
+
 ## Type
 
 | Role               | Family                                   | Notes                                              |
 | ------------------ | ---------------------------------------- | -------------------------------------------------- |
 | Titles             | Newsreader (variable, optical size axis) | Account, program and lesson titles, sponsor speech |
 | Controls and body  | Instrument Sans (variable)               | Navigation, forms, instructions                    |
-| Technical metadata | IBM Plex Mono                            | Rule ids and the export preview only               |
+| Technical metadata | IBM Plex Mono                            | The export preview only                            |
 
 Fonts are bundled from Fontsource under the SIL Open Font License, Latin subset only, with system fallbacks. There is no font CDN at runtime. Metrics in columns use tabular figures.
 

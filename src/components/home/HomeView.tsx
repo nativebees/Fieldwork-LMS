@@ -96,13 +96,13 @@ function AccountBrief() {
       <div className="overview-brief-main">
         <h3>{ACCOUNT.name}</h3>
         <p>
-          {ACCOUNT.industry} · Claude {ACCOUNT.plan}
+          {ACCOUNT.industry}, Claude {ACCOUNT.plan}
         </p>
         <dl className="field-facts">
           <div>
             <dt>Seller</dt>
             <dd>
-              {seller.shortRole} · {seller.tenureLabel}
+              {seller.shortRole}, {seller.tenureLabel}
             </dd>
           </div>
           <div>
@@ -112,7 +112,7 @@ function AccountBrief() {
           <div>
             <dt>Next meeting</dt>
             <dd>
-              {ACCOUNT.crm.stage} · {formatDate(ACCOUNT.crm.nextMeeting.date)}
+              {ACCOUNT.crm.stage}, {formatDate(ACCOUNT.crm.nextMeeting.date)}
             </dd>
           </div>
         </dl>
@@ -165,7 +165,7 @@ export function HomeView() {
             </a>
           </div>
           <p className="field-cover-place" aria-hidden="true">
-            Mount San Jacinto · Palm Springs, CA
+            Mount San Jacinto, Palm Springs, California
           </p>
         </div>
       </LandscapeCover>
@@ -174,7 +174,7 @@ export function HomeView() {
         <div className="field-section-heading">
           <h2 id="journey-heading">Practice journey</h2>
           <span className="field-micro">
-            <Clock3 size={13} aria-hidden="true" /> ~3 min · {VIEWS.length} steps
+            <Clock3 size={13} aria-hidden="true" /> About 3 minutes, {VIEWS.length} steps
           </span>
         </div>
         <ol className="field-journey-steps">

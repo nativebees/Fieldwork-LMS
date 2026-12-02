@@ -216,7 +216,7 @@ function LessonCard({ loc, selected, finePointer, dropHint, showEdit, onSelect, 
         className={cn(
           'group flex items-stretch rounded-md border bg-paper transition-[border-color,box-shadow,background-color] duration-150',
           selected
-            ? 'border-sage bg-sage-wash shadow-[inset_3px_0_0_var(--color-sage-deep)]'
+            ? 'border-terracotta-deep shadow-[inset_3px_0_0_var(--color-terracotta)]'
             : 'border-rule-strong hover:border-control hover:shadow-paper',
         )}
       >
