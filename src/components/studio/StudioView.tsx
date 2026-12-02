@@ -15,7 +15,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { ArrowRight, GripVertical, MessageSquare, Undo2, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock3, GripVertical, Layers3, MessageSquare, Undo2, X } from 'lucide-react';
 import { LESSON_TEMPLATES, TEMPLATE_BY_ID } from '../../fixtures/lessons';
 import { plural } from '../../lib/format';
 import { useMediaQuery } from '../../lib/hooks';
@@ -42,6 +42,7 @@ import { TEMPLATE_PREFIX, previewDrop, resolveDrop } from './dropTarget';
 import { Inspector } from './Inspector';
 import { Journey, Palette } from './Journey';
 import { ProposalDialog } from './ProposalDialog';
+import './practice.css';
 
 const positionText = (loc: LessonLocation) => `position ${loc.position} of ${loc.total}, in ${loc.module.title}`;
 
@@ -49,7 +50,7 @@ export function StudioView() {
   const { state, dispatch } = useStore();
   const { announce, toast } = useFeedback();
   const { program } = state;
-  const isWide = useMediaQuery('(min-width: 1024px)');
+  const isWide = useMediaQuery('(min-width: 1280px)');
   const finePointer = useMediaQuery('(pointer: fine)');
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
@@ -191,16 +192,27 @@ export function StudioView() {
   );
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pt-7 pb-16 sm:px-6">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+    <div className="practice-page">
+      <header className="practice-page-heading">
         <div className="min-w-0">
-          <p className="eyebrow">Step 3, the seller’s view</p>
-          <h1 className="font-display mt-2 text-[30px] sm:text-[36px]" data-testid="studio-title">
+          <p className="practice-kicker">03 / Build · Seller studio</p>
+          <h1 className="practice-view-title" data-testid="studio-title">
             {program.title || 'Untitled program'}
           </h1>
-          <p className="meta tabular mt-2" data-testid="studio-meta">
-            {plural(lessons.length, 'lesson')}, {totalMinutes(program)} min, {program.modules.length} modules
-          </p>
+          <ul className="practice-program-meta" data-testid="studio-meta" aria-label="Program summary">
+            <li>
+              <BookOpen aria-hidden="true" />
+              {plural(lessons.length, 'lesson')}
+            </li>
+            <li>
+              <Clock3 aria-hidden="true" />
+              {totalMinutes(program)} min
+            </li>
+            <li>
+              <Layers3 aria-hidden="true" />
+              {plural(program.modules.length, 'module')}
+            </li>
+          </ul>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ViewSwitch active="studio" />
@@ -214,12 +226,9 @@ export function StudioView() {
         {state.constraint ? (
           <ConstraintBanner onPropose={propose} />
         ) : (
-          <p
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-rule py-3 text-[13.5px] text-ink-2"
-            data-testid="no-constraint-hint"
-          >
+          <p className="practice-studio-note" data-testid="no-constraint-hint">
             <MessageSquare size={15} aria-hidden="true" />
-            This is your starting plan. You have not heard the customer’s side yet.
+            Hear the sponsor’s constraints before revising this starting plan.
             <a
               href={hrefFor('rehearsal')}
               className="font-semibold text-ink underline decoration-rule-strong underline-offset-2 hover:decoration-ink"
@@ -245,12 +254,13 @@ export function StudioView() {
           },
         }}
       >
-        <div className="mt-7 grid gap-x-7 gap-y-8 lg:grid-cols-[240px_minmax(0,1fr)_300px]">
-          <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+        <div className="practice-workbench">
+          <div className="practice-library min-w-0">
             <Palette templates={LESSON_TEMPLATES} finePointer={finePointer} addTargetLabel={addTarget.label} onAdd={addTemplate} />
           </div>
 
-          <section aria-label="Learning journey" className="min-w-0">
+          <section aria-label="Learning journey" className="practice-journey min-w-0">
+            <h2 className="practice-panel-title">Learning journey</h2>
             <ul
               className="mb-5 flex flex-wrap gap-x-5 gap-y-1.5 border-b border-rule pb-3"
               data-testid="program-checklist"
@@ -330,10 +340,7 @@ export function StudioView() {
           </section>
 
           {isWide && (
-            <aside
-              aria-label="Inspector"
-              className="scroll-quiet lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:self-start lg:overflow-y-auto lg:pr-1"
-            >
+            <aside aria-label="Inspector" className="practice-inspector scroll-quiet">
               {inspector}
             </aside>
           )}

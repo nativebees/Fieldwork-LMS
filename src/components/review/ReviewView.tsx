@@ -1,8 +1,27 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
-import { ArrowRight, Check, ChevronDown, CircleDashed, Copy, FileJson, FileText, Link2, Lock } from 'lucide-react';
+import {
+  ArrowDownToLine,
+  ArrowRight,
+  CalendarClock,
+  ChartNoAxesColumn,
+  Check,
+  ChevronDown,
+  CircleDashed,
+  ClipboardCheck,
+  Copy,
+  FileJson,
+  FileText,
+  Flag,
+  Link2,
+  ListChecks,
+  Lock,
+  MessageSquareQuote,
+} from 'lucide-react';
 import { ACCOUNT, CUSTOMER_CONSTRAINT, OBSERVATION_WINDOW, SELLER_PROFILES } from '../../fixtures/account';
 import { getAssessment } from '../../fixtures/assessments';
+import { SMART_REPORT } from '../../fixtures/smartReport';
 import { DISMISS_REASONS, INITIAL_INTERVENTION_CHOICES } from '../../fixtures/rehearsal';
+import { isWorkedExample } from '../../lib/example';
 import { cn } from '../../lib/cn';
 import { copyText, demoUrl, downloadText } from '../../lib/download';
 import { formatDateRange, formatTime, plural } from '../../lib/format';
@@ -20,6 +39,7 @@ import {
 import { orphanedAttempts, programProgress } from '../../rules/learner';
 import { listLessons, programCriteria, totalMinutes } from '../../rules/program';
 import { chosenOption, rubricTotal, scoreSellerRubric } from '../../rules/sellerRubric';
+import { formatCount, summarizeSmartReport } from '../../rules/smartReport';
 import { useAccountData } from '../../state/data';
 import { PRIMARY_RECOMMENDATION_ID } from '../../state/reducer';
 import { useStore } from '../../state/store';
@@ -27,9 +47,12 @@ import { ChangeGroups } from '../ChangeList';
 import { useFeedback } from '../ui/feedback';
 import { Collapse } from '../ui/motion';
 import { Button, LinkButton, Tag } from '../ui/primitives';
+import '../studio/practice.css';
+
+const reportSignal = summarizeSmartReport(SMART_REPORT);
 
 interface PartProps {
-  n: number;
+  icon: typeof Flag;
   title: string;
   children: ReactNode;
   aside?: ReactNode;
@@ -40,24 +63,22 @@ interface PartProps {
   always?: ReactNode;
 }
 
-function Part({ n, title, children, aside, testId, summary, always }: PartProps) {
+function Part({ icon: Icon, title, children, aside, testId, summary, always }: PartProps) {
   const collapsible = summary !== undefined;
   const [open, setOpen] = useState(!collapsible);
   const panelId = useId();
   return (
-    <section
-      className="grid gap-x-8 gap-y-3 border-t border-rule-strong py-7 md:grid-cols-[200px_minmax(0,1fr)]"
-      data-testid={testId}
-      aria-labelledby={`${testId}-title`}
-    >
-      <div>
-        <p className="font-display text-[26px] leading-none text-terracotta-deep" aria-hidden="true">
-          {n}
-        </p>
-        <h2 id={`${testId}-title`} className="font-display mt-1.5 text-[22px]">
-          {title}
-        </h2>
-        {aside && <div className="mt-2">{aside}</div>}
+    <section className="practice-report-part" data-testid={testId} aria-labelledby={`${testId}-title`}>
+      <div className="practice-report-part-title">
+        <span className="practice-report-icon">
+          <Icon size={16} aria-hidden="true" />
+        </span>
+        <div>
+          <h2 id={`${testId}-title`} className="practice-panel-title">
+            {title}
+          </h2>
+          {aside && <div className="mt-2">{aside}</div>}
+        </div>
       </div>
       <div className="min-w-0">
         {collapsible ? (
@@ -140,6 +161,7 @@ export function ReviewView() {
     organization: data.status === 'ready' ? data.value.organization : null,
     window: OBSERVATION_WINDOW,
     exportedAt: new Date().toISOString(),
+    workedExample: isWorkedExample(),
   });
 
   const markdownPreview = useMemo(
@@ -150,6 +172,7 @@ export function ReviewView() {
         organization: data.status === 'ready' ? data.value.organization : null,
         window: OBSERVATION_WINDOW,
         exportedAt: new Date().toISOString(),
+        workedExample: isWorkedExample(),
       }),
     [state, data],
   );
@@ -174,6 +197,10 @@ export function ReviewView() {
   };
 
   const copyLink = async () => {
+    if (window.location.protocol === 'file:') {
+      toast({ message: 'Send the preview HTML file to share this demo. Your practice stays in this browser.' });
+      return;
+    }
     const ok = await copyText(demoUrl());
     toast({
       message: ok
@@ -184,93 +211,132 @@ export function ReviewView() {
   };
 
   return (
-    <div className="mx-auto max-w-[1080px] px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
-      <header className="max-w-[780px] pb-8">
-        <p className="eyebrow">Step 5, {ACCOUNT.name}</p>
-        <h1 className="font-display mt-3 text-[34px] sm:text-[44px]">What changed, and why.</h1>
-        <p className="mt-4 max-w-[62ch] text-[16px] leading-relaxed text-ink-2">
-          The plan you started with, what the customer told you and the plan you would take back to them. Everything on this page is read
-          from the current state of the demo.
-        </p>
+    <div className="practice-page">
+      <header className="practice-page-heading">
+        <div>
+          <p className="practice-kicker">05 / Prove · {ACCOUNT.name}</p>
+          <h1 className="practice-view-title">What changed, and why.</h1>
+          <p className="practice-page-intro">Review the seller’s decisions, the customer’s plan and the evidence to collect next.</p>
+        </div>
+        <Button
+          icon={<ArrowDownToLine size={15} aria-hidden="true" />}
+          variant="primary"
+          onClick={() => document.getElementById('brief-export')?.focus()}
+        >
+          Export options
+        </Button>
       </header>
 
-      <Part
-        n={1}
-        title="Initial recommendation"
-        testId="review-initial"
-        aside={
-          state.constraint && (
-            <Tag tone="outline">
-              <Lock size={10} aria-hidden="true" />
-              Locked
-            </Tag>
-          )
-        }
-      >
-        {initial ? (
-          <>
-            <p className="text-[16px] leading-relaxed">
-              {initial.decision === 'accept' &&
-                'You accepted the suggested practice program for the Marketing cohort: save the context, map the workflow, package the instruction, apply it to a new brief.'}
-              {initial.decision === 'adapt' && `You adapted the suggestion${initialChoice ? `: ${initialChoice.toLowerCase()}.` : '.'}`}
-              {initial.decision === 'dismiss' && `You dismissed the suggestion${initialChoice ? `: ${initialChoice.toLowerCase()}.` : '.'}`}
-            </p>
-            {initial.note && <p className="mt-2 font-serif text-[15.5px] italic">“{initial.note}”</p>}
-            <p className="meta mt-2">
-              Recorded as {SELLER_PROFILES[initial.sellerProfileId].role} at {formatTime(initial.at)}
-            </p>
-          </>
-        ) : (
-          <p className="text-[15px] leading-relaxed text-ink-2">
-            Not captured.{' '}
-            {state.constraint ? (
-              'The customer shared the constraint before a first call was recorded, so this stays empty.'
-            ) : (
-              <a href={hrefFor('account')} className="font-semibold text-ink underline underline-offset-2">
-                Record it on the account page
-              </a>
-            )}
+      <section className="practice-measure" aria-labelledby="field-measure-title">
+        <div>
+          <p className="practice-kicker">
+            <Flag size={13} aria-hidden="true" /> Proposed pilot measure
           </p>
-        )}
-      </Part>
-
-      <Part n={2} title="Customer constraint" testId="review-constraint">
-        {state.constraint ? (
-          <>
-            <blockquote className="font-display border-l-[3px] border-terracotta pl-4 text-[22px] leading-snug">
-              “{CUSTOMER_CONSTRAINT.quote}”
-            </blockquote>
-            <p className="meta mt-2">
-              {CUSTOMER_CONSTRAINT.speaker}, synthetic sponsor statement, heard at {formatTime(state.constraint.revealedAt)}
-            </p>
-            {(followUp || intervention) && (
-              <dl className="mt-4 flex flex-col gap-2 text-[14px] leading-relaxed">
-                {followUp && (
-                  <div>
-                    <dt className="eyebrow">Your follow-up</dt>
-                    <dd className="mt-0.5">“{followUp.text}”</dd>
-                  </div>
-                )}
-                {intervention && (
-                  <div>
-                    <dt className="eyebrow">Your revised proposal</dt>
-                    <dd className="mt-0.5">“{intervention.text}”</dd>
-                  </div>
-                )}
-              </dl>
-            )}
-          </>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-[15px] text-ink-2">Not discovered yet. The comparison below uses your starting program.</p>
-            <LinkButton href={hrefFor('rehearsal')} size="sm">
-              Rehearse the conversation
-            </LinkButton>
+          <h2 id="field-measure-title">{plan.measure}</h2>
+          <p>Agree the baseline with the sponsor before launch.</p>
+        </div>
+        <dl>
+          <div>
+            <dt>First check</dt>
+            <dd>Day {plan.checkpoints[0].day}</dd>
           </div>
-        )}
-      </Part>
+          <div>
+            <dt>Review</dt>
+            <dd>Day {plan.checkpoints[1].day}</dd>
+          </div>
+        </dl>
+      </section>
+      <div className="practice-decision-pair">
+        <Part
+          icon={Flag}
+          title="Initial recommendation"
+          testId="review-initial"
+          aside={
+            state.constraint && (
+              <Tag tone="outline">
+                <Lock size={10} aria-hidden="true" />
+                Locked
+              </Tag>
+            )
+          }
+        >
+          {initial ? (
+            <>
+              <p className="text-[16px] leading-relaxed">
+                {initial.decision === 'accept' &&
+                  'You accepted the suggested practice program for the Marketing cohort: save the context, map the workflow, package the instruction, apply it to a new brief.'}
+                {initial.decision === 'adapt' && `You adapted the suggestion${initialChoice ? `: ${initialChoice.toLowerCase()}.` : '.'}`}
+                {initial.decision === 'dismiss' &&
+                  `You dismissed the suggestion${initialChoice ? `: ${initialChoice.toLowerCase()}.` : '.'}`}
+              </p>
+              {initial.note && <p className="mt-2 font-serif text-[15.5px] italic">“{initial.note}”</p>}
+              <p className="meta mt-2">
+                Recorded as {SELLER_PROFILES[initial.sellerProfileId].role} at {formatTime(initial.at)}
+              </p>
+              <div className="practice-origin">
+                <p className="practice-kicker">Original report signal</p>
+                <p className="practice-origin-value">{reportSignal.focus.sessionShare}%</p>
+                <div className="practice-origin-track" aria-hidden="true">
+                  <span style={{ width: `${reportSignal.focus.sessionShare}%` }} />
+                </div>
+                <p className="text-[13px] leading-snug text-ink-2">
+                  {reportSignal.focus.label} accounted for {formatCount(reportSignal.focus.sessions)} of{' '}
+                  {formatCount(reportSignal.sessions)} sessions in the synthetic Marketing report.
+                </p>
+              </div>
+            </>
+          ) : (
+            <p className="text-[15px] leading-relaxed text-ink-2">
+              Not captured.{' '}
+              {state.constraint ? (
+                'The customer shared the constraint before a first call was recorded, so this stays empty.'
+              ) : (
+                <a href={hrefFor('account')} className="font-semibold text-ink underline underline-offset-2">
+                  Record it on the account page
+                </a>
+              )}
+            </p>
+          )}
+        </Part>
 
-      <Part n={3} title="Program revision" testId="review-revision">
+        <Part icon={MessageSquareQuote} title="Customer constraint" testId="review-constraint">
+          {state.constraint ? (
+            <>
+              <blockquote className="font-display border-l-[3px] border-terracotta pl-4 text-[22px] leading-snug">
+                “{CUSTOMER_CONSTRAINT.quote}”
+              </blockquote>
+              <p className="meta mt-2">
+                {CUSTOMER_CONSTRAINT.speaker}, synthetic sponsor statement, heard at {formatTime(state.constraint.revealedAt)}
+              </p>
+              {(followUp || intervention) && (
+                <dl className="mt-4 flex flex-col gap-2 text-[14px] leading-relaxed">
+                  {followUp && (
+                    <div>
+                      <dt className="eyebrow">Your follow-up</dt>
+                      <dd className="mt-0.5">“{followUp.text}”</dd>
+                    </div>
+                  )}
+                  {intervention && (
+                    <div>
+                      <dt className="eyebrow">Your revised proposal</dt>
+                      <dd className="mt-0.5">“{intervention.text}”</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-[15px] text-ink-2">Not discovered yet. The comparison below uses your starting program.</p>
+              <LinkButton href={hrefFor('rehearsal')} size="sm">
+                Rehearse the conversation
+              </LinkButton>
+            </div>
+          )}
+        </Part>
+      </div>
+
+      <Part icon={ListChecks} title="Program revision" testId="review-revision">
         <div className="mb-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
           <Stat label="Lessons" before={listLessons(baseline).length} after={lessons.length} />
           <Stat label="Minutes" before={totalMinutes(baseline)} after={totalMinutes(program)} />
@@ -297,20 +363,33 @@ export function ReviewView() {
       </Part>
 
       <Part
-        n={4}
+        icon={ClipboardCheck}
         title="Practice evidence"
         testId="review-practice"
         summary={
           <>
-            Seller practice scored{' '}
-            <span className="tabular font-semibold">
-              {total.points} of {total.max}
-            </span>
-            . The learner task shows{' '}
-            <span className="tabular font-semibold">
-              {progress.criteriaDemonstrated} of {progress.criteriaTotal}
-            </span>{' '}
-            criteria demonstrated.
+            {total.scored > 0 ? (
+              <>
+                Seller practice scored{' '}
+                <strong className="tabular">
+                  {total.points} of {total.max}
+                </strong>
+                .
+              </>
+            ) : (
+              'Seller practice is awaiting a rehearsal.'
+            )}{' '}
+            {progress.attempted > 0 ? (
+              <>
+                The learner task shows{' '}
+                <strong className="tabular">
+                  {progress.criteriaDemonstrated} of {progress.criteriaTotal}
+                </strong>{' '}
+                criteria demonstrated.
+              </>
+            ) : (
+              'Learner practice is awaiting a first attempt.'
+            )}
           </>
         }
       >
@@ -319,7 +398,13 @@ export function ReviewView() {
             <div className="flex items-end justify-between gap-3 border-b border-rule pb-2">
               <p className="eyebrow">Seller practice, {profile.shortRole}</p>
               <p className="tabular text-[13px] text-ink-2" data-testid="review-seller-total">
-                <span className="text-[18px] font-semibold text-ink">{total.points}</span> / {total.max}
+                {total.scored > 0 ? (
+                  <>
+                    <span className="text-[18px] font-semibold text-ink">{total.points}</span> / {total.max}
+                  </>
+                ) : (
+                  'Awaiting rehearsal'
+                )}
               </p>
             </div>
             <ul className="flex flex-col">
@@ -417,7 +502,7 @@ export function ReviewView() {
       </Part>
 
       <Part
-        n={5}
+        icon={CalendarClock}
         title="Follow-up measurement"
         testId="review-followup"
         aside={<Tag tone="ochre">Proposed, not measured</Tag>}
@@ -466,11 +551,11 @@ export function ReviewView() {
       </Part>
 
       <Part
-        n={6}
+        icon={ChartNoAxesColumn}
         title="Seller impact"
         testId="review-impact"
         aside={<Tag tone="ochre">Proposed, not measured</Tag>}
-        summary="A proposed ladder from how the seller works, to the account, to ramp time, win rate and attainment. This demo measures none of it."
+        summary="A pilot would test changes in seller behavior, customer work, ramp time, win rate and attainment."
       >
         <p className="max-w-[64ch] text-[14.5px] leading-relaxed">
           Enablement is judged by what it changes: first in how the seller works, then on the account, then commercially. Completion and
@@ -517,10 +602,10 @@ export function ReviewView() {
         <p className="mt-3 text-[13px] leading-snug text-ink-2">{impact.boundary}</p>
       </Part>
 
-      <Part n={7} title="Export" testId="review-export" aside={<Tag tone="outline">Local download</Tag>}>
+      <Part icon={ArrowDownToLine} title="Export" testId="review-export" aside={<Tag tone="outline">Local download</Tag>}>
         <p className="max-w-[62ch] text-[14.5px] leading-relaxed">
-          Both files are built from the plan as it stands right now. Exporting downloads a file to this device. It does not send, assign,
-          publish or enroll anyone.
+          The brief captures the customer-facing plan. The full plan also includes the decision history, practice evidence and proposed
+          measurements.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button
@@ -528,6 +613,7 @@ export function ReviewView() {
             size="lg"
             icon={<FileText size={15} aria-hidden="true" />}
             onClick={downloadMarkdown}
+            id="brief-export"
             data-testid="export-markdown"
           >
             Download customer brief (.md)
@@ -541,7 +627,7 @@ export function ReviewView() {
             Copy brief
           </Button>
           <Button variant="ghost" size="sm" icon={<Link2 size={13} aria-hidden="true" />} onClick={copyLink} data-testid="copy-link">
-            Copy demo link
+            {window.location.protocol === 'file:' ? 'Share local demo' : 'Copy demo link'}
           </Button>
         </div>
         <details className="mt-5" data-testid="brief-preview">

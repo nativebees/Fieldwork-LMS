@@ -62,7 +62,12 @@ export function StoreProvider({ children, storage: injected }: { children: React
         issue: prev.issue,
       }));
     }, 200);
-    return () => window.clearTimeout(timer);
+    const flush = () => storageRef.current!.write(serializeState(state));
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pagehide', flush);
+    };
   }, [state]);
 
   const reset = useCallback(() => {

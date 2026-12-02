@@ -140,10 +140,10 @@ export const SOURCES: SourceReference[] = [
     url: 'https://job-boards.greenhouse.io/anthropic/jobs/5461190008',
     summary:
       'The role this concept responds to. It asks for Claude-first sales enablement: personalized to each seller’s role, tenure and live deals, delivered in the tools sellers already use and measured by what it changes, including ramp time, win rate and attainment. It also asks for accurate, findable knowledge and clear standards for responsible AI use and data governance.',
-    checkedOn: KNOWLEDGE_CHECKED_ON,
+    checkedOn: '2026-12-01',
     review: 'reviewed',
     reviewNote:
-      'Summarized from the posting text the author supplied on 2026-11-25. The page itself could not be fetched from the build environment.',
+      'The original mapping used the posting supplied by Sean. The local design revision was cross-checked against the public listing.',
   },
   {
     id: 'src-field-note',

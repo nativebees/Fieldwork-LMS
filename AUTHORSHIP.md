@@ -26,9 +26,13 @@ Sean has not yet reviewed or edited that copy. Anything he rewrites should be no
 
 Version 0.2 was built by Claude Code on 2026-11-30 from Sean's review of the hosted build. Sean set the direction: a clean welcome banner, Smart Reports as the grounding feature, progressive pages, a better mascot, subtle motion, a standing prompt box and visit analytics, with four reference sites for the visual feel. Claude Code wrote the welcome page, the synthetic Smart Report and its copy, the guide dock and its fifteen answers, and the redrawn Pip, using the frontend-design plugin's guidance. Two requests were not carried out as asked, and `DECISIONS.md` rows 33 and 34 say why: the Claude logo was not used, and the prompt box does not call Claude yet.
 
+## Local application revision
+
+On 2026-12-01 Sean requested a UI and UX revision for self-guided hiring review. Codex redesigned the workspace and practice views, generated the mountain illustration, added a separate worked example, and packaged the source, local preview and screenshots. The original scenario and product direction remain Sean’s work. The generated illustration is bundled in `public/images/field-atlas.webp`.
+
 ## Testing
 
-Automated tests were last run on 2026-11-30 in the build environment. The results are in `EVIDENCE.md`: 119 unit tests and 11 browser tests passing, including an axe-core accessibility check.
+The original v0.2 automated tests ran on 2026-11-30. The local revision passed 119 unit tests and 12 browser tests, including an axe-core accessibility check and an isolation check for the worked example. The current results are in `EVIDENCE.md`.
 
 No person has tested the application. No screen reader, Safari, Firefox or physical touch device was used.
 

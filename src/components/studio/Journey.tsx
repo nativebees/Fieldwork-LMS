@@ -35,7 +35,7 @@ function PaletteItem({ template, finePointer, addLabel, onAdd }: PaletteItemProp
       {...(finePointer ? pointer : {})}
       data-testid={`template-${template.id}`}
       className={cn(
-        'group flex w-[220px] shrink-0 items-stretch rounded-md border border-rule-strong bg-paper transition-[border-color,box-shadow,opacity] duration-150 lg:w-auto',
+        'group flex w-[220px] shrink-0 items-stretch rounded-md border border-rule-strong bg-paper transition-[border-color,box-shadow,opacity] duration-150 xl:w-auto',
         finePointer && 'cursor-grab active:cursor-grabbing',
         isDragging ? 'opacity-40' : 'hover:border-control hover:shadow-paper',
       )}
@@ -77,7 +77,7 @@ export function Palette({ templates, finePointer, addTargetLabel, onAdd }: Palet
   return (
     <section aria-labelledby="library-title" data-testid="palette">
       <div className="flex items-baseline justify-between gap-2 border-b border-rule-strong pb-2">
-        <h2 id="library-title" className="eyebrow">
+        <h2 id="library-title" className="practice-panel-title">
           Lesson library
         </h2>
         <span className="meta text-[11px]">{templates.length} templates</span>
@@ -85,7 +85,7 @@ export function Palette({ templates, finePointer, addTargetLabel, onAdd }: Palet
       <p className="mt-2 mb-3 text-[12px] leading-snug text-ink-2">
         Drag a lesson into the journey, or use the plus button. {addTargetLabel}
       </p>
-      <ul className="scroll-quiet -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
+      <ul className="scroll-quiet -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 xl:mx-0 xl:flex-col xl:overflow-visible xl:px-0 xl:pb-0">
         {templates.map((template) => (
           <PaletteItem
             key={template.id}
@@ -216,7 +216,7 @@ function LessonCard({ loc, selected, finePointer, dropHint, showEdit, onSelect, 
         className={cn(
           'group flex items-stretch rounded-md border bg-paper transition-[border-color,box-shadow,background-color] duration-150',
           selected
-            ? 'border-terracotta-deep shadow-[inset_3px_0_0_var(--color-terracotta)]'
+            ? 'border-sage bg-sage-wash shadow-[inset_3px_0_0_var(--color-sage-deep)]'
             : 'border-rule-strong hover:border-control hover:shadow-paper',
         )}
       >
@@ -233,7 +233,7 @@ function LessonCard({ loc, selected, finePointer, dropHint, showEdit, onSelect, 
           <GripVertical size={15} aria-hidden="true" />
         </button>
 
-        <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-stretch">
+        <div className="practice-lesson-controls-wrap flex min-w-0 flex-1 flex-col sm:flex-row sm:items-stretch">
           <div className="min-w-0 flex-1 py-3 pr-2">
             <div className="flex items-baseline gap-2.5">
               <span className="meta tabular text-[11.5px]" aria-hidden="true">

@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Fieldwork: start preview",
+      "type": "process",
+      "command": "python3",
+      "windows": { "command": "py" },
+      "args": ["-u", "-m", "http.server", "4173", "--bind", "127.0.0.1", "--directory", "dist"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "detail": "Serve the packaged production build at http://127.0.0.1:4173 using Python 3."
+    }
+  ]
+}

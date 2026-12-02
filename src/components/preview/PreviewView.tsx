@@ -1,8 +1,21 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, CircleAlert, CircleDashed, CircleDot, Maximize2, Minimize2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  CircleAlert,
+  CircleDashed,
+  CircleDot,
+  Clock3,
+  Maximize2,
+  Minimize2,
+} from 'lucide-react';
 import { BLOCK_KIND_LABEL } from '../../fixtures/lessons';
 import { cn } from '../../lib/cn';
 import { plural } from '../../lib/format';
+import { useMediaQuery } from '../../lib/hooks';
 import { hrefFor } from '../../lib/router';
 import { programProgress, type LessonProgress, type LessonStatus } from '../../rules/learner';
 import { listLessons, totalMinutes } from '../../rules/program';
@@ -12,6 +25,7 @@ import { ViewSwitch } from '../ViewSwitch';
 import { useFeedback } from '../ui/feedback';
 import { Button, LinkButton } from '../ui/primitives';
 import { Exercise } from './Exercise';
+import '../studio/practice.css';
 
 const STATUS_COPY: Record<LessonStatus, string> = {
   'not-started': 'Not started',
@@ -83,11 +97,13 @@ interface Props {
 export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }: Props) {
   const { state, dispatch } = useStore();
   const { announce } = useFeedback();
+  const showOutline = useMediaQuery('(min-width: 1024px)');
   const { program } = state;
   const lessons = listLessons(program);
   const progress = programProgress(program, state.attempts);
   const current = lessons.find((l) => l.lesson.id === lessonId) ?? lessons[0] ?? null;
   const articleRef = useRef<HTMLElement>(null);
+  const practiceRef = useRef<HTMLElement>(null);
 
   // Moving between lessons starts each one at the top, with focus on the lesson itself.
   const currentId = current?.lesson.id;
@@ -101,9 +117,7 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
     articleRef.current?.focus({ preventScroll: true });
   }, [currentId]);
 
-  const wrap = (children: ReactNode) => (
-    <div className={cn('mx-auto px-4 sm:px-6', focusMode ? 'max-w-[820px] pt-6 pb-20' : 'max-w-[1180px] pt-7 pb-16')}>{children}</div>
-  );
+  const wrap = (children: ReactNode) => <div className={focusMode ? 'practice-focus-page' : 'practice-page'}>{children}</div>;
 
   if (!current) {
     return wrap(
@@ -124,6 +138,7 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
 
   const { lesson, position, total } = current;
   const lessonState = progress.byLesson[lesson.id];
+  const LessonHeading = focusMode ? 'h1' : 'h2';
   const previous = lessons[position - 2] ?? null;
   const next = lessons[position] ?? null;
 
@@ -154,14 +169,8 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
       {wrap(
         <>
           {!focusMode && (
-            <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-              <div className="min-w-0">
-                <p className="eyebrow">What the learner sees</p>
-                <p className="mt-2 max-w-[64ch] text-[13.5px] leading-snug text-ink-2">
-                  This is the program from the studio, rendered from the same state. Seller notes, CRM context and account figures are left
-                  out.
-                </p>
-              </div>
+            <header className="practice-reader-heading">
+              <p className="practice-kicker">04 / Preview · Learner view</p>
               <div className="flex flex-wrap items-center gap-2">
                 <ViewSwitch active="preview" />
                 <Button icon={<Maximize2 size={14} aria-hidden="true" />} onClick={() => onFocusMode(true)} data-testid="enter-focus">
@@ -171,18 +180,28 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
             </header>
           )}
 
-          <div className={cn(!focusMode && 'paper')}>
+          <div className={focusMode ? undefined : 'practice-reader'}>
             {!focusMode && (
-              <div className="border-b border-rule px-5 py-6 sm:px-8">
-                <p className="meta">
-                  {plural(total, 'lesson')}, about {totalMinutes(program)} minutes
-                </p>
-                <h1 className="font-display mt-2 text-[30px] sm:text-[38px]" data-testid="preview-program-title">
-                  {program.title || 'Untitled program'}
-                </h1>
-                <p className="mt-3 max-w-[64ch] text-[16px] leading-relaxed">{program.goal}</p>
-                <p className="mt-2 text-[13px] text-ink-2">For {program.audience}</p>
-                <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+              <div className="practice-reader-cover">
+                <div>
+                  <ul className="practice-program-meta" aria-label="Program summary">
+                    <li>
+                      <BookOpen aria-hidden="true" />
+                      {plural(total, 'lesson')}
+                    </li>
+                    <li>
+                      <Clock3 aria-hidden="true" />
+                      {totalMinutes(program)} minutes
+                    </li>
+                  </ul>
+                  <h1 className="practice-view-title" data-testid="preview-program-title">
+                    {program.title || 'Untitled program'}
+                  </h1>
+                  <p className="mt-2 max-w-[58ch] text-[15px] leading-relaxed">{program.goal}</p>
+                  <p className="mt-3 text-[13px] text-ink-2">For {program.audience}</p>
+                </div>
+                <div className="practice-reader-progress">
+                  <p className="practice-kicker">Your practice</p>
                   <Meter label="Practice attempted" value={progress.attempted} total={progress.lessons} testId="meter-attempted" />
                   <Meter
                     label="Criteria demonstrated"
@@ -191,65 +210,80 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
                     testId="meter-criteria"
                   />
                 </div>
-                <p className="mt-2 text-[12px] text-ink-2">Attempting a lesson and demonstrating its criteria are counted separately.</p>
               </div>
             )}
 
-            <div className={cn('grid', !focusMode && 'lg:grid-cols-[270px_minmax(0,1fr)]')}>
+            <div className={cn('grid', !focusMode && 'lg:grid-cols-[215px_minmax(0,1fr)] xl:grid-cols-[235px_minmax(0,1fr)]')}>
               {!focusMode && (
                 <nav
                   aria-label="Lessons"
-                  className="border-b border-rule px-5 py-5 sm:px-8 lg:border-r lg:border-b-0 lg:px-5"
+                  className="practice-lesson-nav border-b border-rule px-4 py-5 lg:border-r lg:border-b-0"
                   data-testid="lesson-nav"
                 >
-                  <div className="lg:sticky lg:top-28">
-                    {program.modules.map((module, mi) => (
-                      <div key={module.id} className="mb-5 last:mb-0">
-                        <p className="eyebrow mb-2">
-                          Module {mi + 1}, {module.title}
-                        </p>
-                        {module.lessonIds.length === 0 && <p className="text-[12.5px] text-ink-2">No lessons.</p>}
-                        <ol className="flex flex-col gap-0.5">
-                          {module.lessonIds.map((id) => {
-                            const loc = lessons.find((l) => l.lesson.id === id);
-                            if (!loc) return null;
-                            const p = progress.byLesson[id];
-                            const active = id === lesson.id;
-                            return (
-                              <li key={id}>
-                                <a
-                                  href={hrefFor('preview', id)}
-                                  aria-current={active ? 'page' : undefined}
-                                  onClick={(event) => {
-                                    event.preventDefault();
-                                    onSelectLesson(id);
-                                  }}
-                                  data-testid={`preview-lesson-${id}`}
-                                  data-status={p.status}
-                                  className={cn(
-                                    'flex items-start gap-2.5 rounded-sm px-2.5 py-2 no-underline transition-colors duration-150',
-                                    active ? 'bg-surface shadow-[inset_3px_0_0_var(--color-terracotta)]' : 'hover:bg-surface-soft',
-                                  )}
-                                >
-                                  <span className="mt-[3px] shrink-0">
-                                    <StatusIcon status={p.status} />
-                                  </span>
-                                  <span className="min-w-0">
-                                    <span className={cn('block text-[13.5px] leading-snug', active && 'font-semibold')}>
-                                      {loc.lesson.title || 'Untitled lesson'}
+                  {!showOutline ? (
+                    <label className="practice-mobile-lesson-picker">
+                      <span className="practice-kicker">Choose a lesson</span>
+                      <select className="field" value={lesson.id} onChange={(event) => onSelectLesson(event.target.value)}>
+                        {program.modules.map((module) => (
+                          <optgroup key={module.id} label={module.title}>
+                            {module.lessonIds.map((id) => (
+                              <option key={id} value={id}>
+                                {program.lessons[id].title || 'Untitled lesson'}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                    </label>
+                  ) : (
+                    <div className="practice-lesson-outline lg:sticky lg:top-28">
+                      {program.modules.map((module, mi) => (
+                        <div key={module.id} className="mb-5 last:mb-0">
+                          <p className="practice-kicker">Module {mi + 1}</p>
+                          <p className="mt-1 mb-2 text-[14px] font-semibold">{module.title}</p>
+                          {module.lessonIds.length === 0 && <p className="text-[12.5px] text-ink-2">No lessons.</p>}
+                          <ol className="flex flex-col gap-0.5">
+                            {module.lessonIds.map((id) => {
+                              const loc = lessons.find((l) => l.lesson.id === id);
+                              if (!loc) return null;
+                              const p = progress.byLesson[id];
+                              const active = id === lesson.id;
+                              return (
+                                <li key={id}>
+                                  <a
+                                    href={hrefFor('preview', id)}
+                                    aria-current={active ? 'page' : undefined}
+                                    onClick={(event) => {
+                                      event.preventDefault();
+                                      onSelectLesson(id);
+                                    }}
+                                    data-testid={`preview-lesson-${id}`}
+                                    data-status={p.status}
+                                    className={cn(
+                                      'flex items-start gap-2.5 rounded-sm px-2.5 py-2 no-underline transition-colors duration-150',
+                                      active ? 'bg-sage-wash shadow-[inset_3px_0_0_var(--color-sage-deep)]' : 'hover:bg-surface-soft',
+                                    )}
+                                  >
+                                    <span className="mt-[3px] shrink-0">
+                                      <StatusIcon status={p.status} />
                                     </span>
-                                    <span className="mt-0.5 block text-[11.5px] text-ink-2">
-                                      {loc.lesson.durationMin} min, {statusLine(p).charAt(0).toLowerCase() + statusLine(p).slice(1)}
+                                    <span className="min-w-0">
+                                      <span className={cn('block text-[13.5px] leading-snug', active && 'font-semibold')}>
+                                        {loc.lesson.title || 'Untitled lesson'}
+                                      </span>
+                                      <span className="mt-0.5 block text-[11.5px] text-ink-2">
+                                        {loc.lesson.durationMin} min, {statusLine(p).charAt(0).toLowerCase() + statusLine(p).slice(1)}
+                                      </span>
                                     </span>
-                                  </span>
-                                </a>
-                              </li>
-                            );
-                          })}
-                        </ol>
-                      </div>
-                    ))}
-                  </div>
+                                  </a>
+                                </li>
+                              );
+                            })}
+                          </ol>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </nav>
               )}
 
@@ -260,12 +294,28 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
                 aria-labelledby="lesson-title"
                 data-testid="preview-lesson"
               >
-                <p className="meta tabular">
-                  Lesson {position} of {total}, {lesson.durationMin} min
-                </p>
-                <h2 id="lesson-title" className="font-display mt-2 text-[28px] sm:text-[34px]" data-testid="preview-lesson-title">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="practice-kicker">
+                    Lesson {position} of {total} · {lesson.durationMin} min
+                  </p>
+                  <button
+                    type="button"
+                    className="practice-skip-practice"
+                    onClick={() => {
+                      practiceRef.current?.focus({ preventScroll: true });
+                      practiceRef.current?.scrollIntoView({ block: 'start' });
+                    }}
+                  >
+                    Jump to practice <ArrowDown size={13} aria-hidden="true" />
+                  </button>
+                </div>
+                <LessonHeading
+                  id="lesson-title"
+                  className="font-display mt-2 text-[28px] sm:text-[34px]"
+                  data-testid="preview-lesson-title"
+                >
                   {lesson.title || 'Untitled lesson'}
-                </h2>
+                </LessonHeading>
 
                 <section className="mt-5 border-y border-rule py-4">
                   <p className="eyebrow mb-1.5">By the end you can</p>
@@ -280,7 +330,7 @@ export function PreviewView({ lessonId, onSelectLesson, focusMode, onFocusMode }
                   ))}
                 </div>
 
-                <section className="mt-9" aria-labelledby="practice-title">
+                <section ref={practiceRef} tabIndex={-1} className="mt-9 scroll-mt-24" aria-labelledby="practice-title">
                   <div className="mb-4 border-b border-rule-strong pb-2">
                     <p className="eyebrow">Practice</p>
                     <h3 id="practice-title" className="font-display mt-0.5 text-[22px]">

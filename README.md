@@ -10,44 +10,40 @@ It answers a sales enablement role that asks for learning personalized to each s
 
 This is a working product prototype with simulated coaching. It is not an Anthropic product, it uses no customer data and it makes no model call at runtime. `EVIDENCE.md` says exactly what is synthetic, what is scripted and what has not been tested.
 
-![The welcome page, where choosing a line in the Smart Report produces the question to ask](docs/screenshots/home.webp)
+![Fieldwork overview with the discovery field guide and its five practice steps](docs/screenshots/field-overview.webp)
 
-## The journey
+## Open the prototype
 
-The app opens on a welcome page and then walks through five steps. Each page starts with one thing and adds the next part when the visitor acts.
+For the hosted demo, open the [Field overview](https://nativebees.github.io/Fieldwork-LMS/) or jump directly to the [worked example](https://nativebees.github.io/Fieldwork-LMS/?example=worked#/review).
 
-| Step        | What happens                                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 1. Signal   | Open the customer's Smart Report, choose the workstream that stands out, read it as a hypothesis and record a first call. |
-| 2. Rehearse | Practise a two-turn conversation with a scripted sponsor. The customer changes the brief partway through.                 |
-| 3. Build    | Revise the enablement plan by drag and drop, editing and previewed changes.                                               |
-| 4. Preview  | See the plan exactly as the customer would, and complete the applied lab.                                                 |
-| 5. Prove    | Compare the plan before and after, read both sets of practice criteria and export the plan.                               |
+The release handoff includes an editable project and a production build in `dist/`. To run that build in Cursor, open the project folder, then choose **Tasks: Run Task → Fieldwork: start preview**. The task uses Python 3. Choose **Simple Browser: Show** and enter `http://127.0.0.1:4173`. In a fresh Git checkout, run `npm ci` and `npm run build` first.
 
-A guide dock sits in the corner of every page. Pip answers questions about the report, the conversation and the plan from a fixed, reviewed set of answers, and it can be minimized.
+## Two routes through Meridian Works
 
-![Step 1, with the synthetic Smart Report open on the campaign briefs workstream](docs/screenshots/signal.webp)
+**View worked example** opens a prefilled rehearsal, revised plan and sample learner attempt in the impact review. Inspect the original recommendation and what Dana said, then open Plan studio to see what changed. Return to the workspace to continue your own saved practice. Refreshing the example restores the supplied scenario.
 
-| The conversation plan, revealed after the report is read                             | The guide dock answering from its reviewed set                                    |
-| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| ![The tailored question to ask and the success criteria](docs/screenshots/plan.webp) | ![Pip answering how the work would be measured](docs/screenshots/guide-dock.webp) |
+**Open the Smart Report** starts an empty practice session. The five steps follow one adoption review.
 
-| The customer changes the brief                                                                        | Revising by drag and drop                                                                             |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| ![The sponsor's constraint revealed during the rehearsal](docs/screenshots/rehearsal-constraint.webp) | ![Dragging a claim-check lesson from the library into the journey](docs/screenshots/studio-drag.webp) |
+| Step | What to try |
+| --- | --- |
+| Signal | Open Campaign briefs. Read what the usage figures support, switch seller profile and record a first call. |
+| Rehearse | Ask Dana to walk through the last brief. Listen for the approval problem that changes the initial recommendation. |
+| Build | Preview the suggested revisions or edit the plan yourself. Check the claim-verification lesson and who approves the brief. |
+| Preview | Try the claim check as the customer. Choose a source and inspect the feedback for each criterion. |
+| Prove | Compare the initial and revised plan. Inspect the proposed 14- and 28-day checks and export a customer brief. |
 
-| Learner feedback by criterion                                                                                           | What changed and why                                                                    |
-| ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| ![A failed attempt with an explanation for each criterion and a nudge from Pip](docs/screenshots/learner-feedback.webp) | ![The review page comparing the program before and after](docs/screenshots/review.webp) |
+Pip answers questions from a reviewed, scripted set throughout the journey.
 
-Screenshots were captured from the production build on 2026-11-25 and 2026-11-30. More are in `docs/screenshots/`.
+![The account report and its workstream comparison](docs/screenshots/smart-report.webp)
+
+![The worked example comparing the proposed intervention with the sponsor’s constraint](docs/screenshots/impact-review.webp)
 
 ## Run it locally
 
 Node 22.12 or newer is required.
 
 ```bash
-npm install
+npm ci
 ```
 
 ```bash
@@ -94,11 +90,21 @@ The build is a static site with hash-based navigation, so it needs no server and
 
 ### GitHub Pages
 
-`.github/workflows/deploy-pages.yml` runs the typecheck, the unit tests and the build on every push to `main`, then publishes `dist/` to GitHub Pages. The site address is `https://nativebees.github.io/Fieldwork-LMS/`.
+`.github/workflows/deploy-pages.yml` runs `npm ci` and `npm run check` on Node 22. A push or merge to `main` builds and deploys `dist/`. The workflow also supports manual dispatch. The repository setting is **Settings → Pages → Build and deployment → Source → GitHub Actions**. The expected project address is `https://nativebees.github.io/Fieldwork-LMS/`.
 
-It needs one setting, once: in the repository, open Settings, then Pages, and set Source to GitHub Actions.
+After building the production site and installing Chromium, run the Pages check locally. It starts a temporary preview under the real project path and checks bundled assets, a worked example, saved practice, and deep-link refresh.
 
-The page carries a `noindex` tag while it is under review. Remove that line from `index.html` when the site is ready to be found by search engines.
+```bash
+npm run verify:pages
+```
+
+After deployment the same check accepts the public address.
+
+```bash
+npm run verify:pages -- https://nativebees.github.io/Fieldwork-LMS/
+```
+
+The page includes `noindex` for direct-link hiring review. Anyone with the URL can open a public GitHub Pages site. Search discoverability can be changed in `index.html`.
 
 ### Any other static host
 
@@ -133,7 +139,7 @@ The dock answers from a scripted set in this build. `src/providers/ask.ts` also 
 
 Append `?simulate=analytics-unavailable` to the URL to see how the app behaves when the analytics snapshot cannot be loaded. It is a reviewer aid and is not linked from the interface.
 
-Reset lives in the header. It clears everything stored in the browser, or the program only.
+Reset workspace is in the sidebar on desktop and the workspace menu on phones. It clears everything stored in the browser, or the program only.
 
 ## Project layout
 

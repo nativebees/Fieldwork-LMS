@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CircleCheck, CircleDashed, CircleX } from 'lucide-react';
 import { SOURCES } from '../fixtures/knowledge';
+import { isWorkedExample } from '../lib/example';
 import { analyticsStatus } from '../lib/analytics';
 import { ROLE_FIT, ROLE_FIT_INTRO, STANDARDS } from '../fixtures/roleFit';
 import { INTEGRATIONS, type IntegrationStatus } from '../providers/analytics';
@@ -158,9 +159,11 @@ export function AboutDrawer({ open, onClose }: { open: boolean; onClose: () => v
 
       <Section title="Your data">
         <p className="text-[13.5px] leading-relaxed">
-          {save.mode === 'local'
-            ? 'Your choices, edits and attempts are saved in this browser only, so a refresh keeps your place.'
-            : 'Browser storage is blocked here, so your work is held in memory and ends when this tab closes.'}{' '}
+          {isWorkedExample()
+            ? 'This example starts with a sample rehearsal and learner attempt. Refresh to restore the example or return to your workspace to continue your own practice.'
+            : save.mode === 'local'
+              ? 'Your choices, edits and attempts are saved in this browser only, so a refresh keeps your place.'
+              : 'Browser storage is blocked here, so your work is held in memory and ends when this tab closes.'}{' '}
           There is no account and no database. A copied link opens the default demo. It does not carry your local edits.
         </p>
         <p className="mt-2 text-[13.5px] leading-relaxed" data-testid="visit-analytics">
@@ -176,8 +179,8 @@ export function AboutDrawer({ open, onClose }: { open: boolean; onClose: () => v
 
       <Section title="Sources">
         <p className="mb-3 text-[13px] leading-snug text-ink-2">
-          Summaries are written for this prototype. Official pages were read between 2026-11-25 and 2026-11-30, and each one shows its own
-          date. A source with no review date is marked and is not treated as authoritative.
+          Summaries are written for this prototype. Each official source shows the date it was checked. A source with no review date is
+          marked and is not treated as authoritative.
         </p>
         <ul className="flex flex-col gap-3.5">
           {SOURCES.map((source) => (
@@ -190,8 +193,9 @@ export function AboutDrawer({ open, onClose }: { open: boolean; onClose: () => v
 
       <Section title="Authorship">
         <p className="text-[13.5px] leading-relaxed">
-          Product direction, scenario and design brief: Sean Gillespie. Implementation: assisted by Claude Code, working from that brief.
-          The repository records the automated tests that were run. No user testing or reviewer feedback has been recorded yet.
+          Sean Gillespie directed the product and scenario. Claude Code assisted with the original implementation. Codex built this local
+          design revision, including the illustrated workspace and worked example. The repository records the automated tests that were run.
+          No user testing or reviewer feedback has been recorded yet.
         </p>
       </Section>
     </Modal>

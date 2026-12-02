@@ -201,6 +201,7 @@ export interface ExportContext {
   organization: OrganizationSummary | null;
   window: ObservationWindow;
   exportedAt: string;
+  workedExample?: boolean;
 }
 
 function initialRecommendationText(state: AppState): string {
@@ -225,6 +226,7 @@ export function buildPlanJson(ctx: ExportContext): Record<string, unknown> {
     schema: 'fieldwork.plan/v1',
     exportedAt: ctx.exportedAt,
     notice: {
+      ...(ctx.workedExample ? { workedExample: 'This session began with a prefilled sample rehearsal and learner attempt.' } : {}),
       synthetic: true,
       text: 'Demo export. Meridian Works and every figure here are synthetic. This file was downloaded locally. Nothing was sent, assigned, published or enrolled.',
       coaching: 'Scenario coaching. Deterministic rules. No model call was made.',
@@ -309,6 +311,8 @@ export function buildMarkdownBrief(ctx: ExportContext): string {
     '> Demo document. Meridian Works and every figure here are synthetic. This file was downloaded locally. Nothing has been sent, assigned or enrolled.',
     '',
   );
+
+  if (ctx.workedExample) push('> This worked example began with a sample rehearsal and learner attempt.', '');
 
   push('## Audience', '', program.audience, '');
   push('## Goal', '', program.goal, '');

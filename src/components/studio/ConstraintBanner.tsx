@@ -25,28 +25,24 @@ export function ConstraintBanner({ onPropose }: { onPropose: (result: ProposalRe
   const [listOpen, setListOpen] = useState(false);
 
   return (
-    <section
-      className="overflow-hidden rounded-[20px] border border-rule-strong bg-paper shadow-[inset_5px_0_0_var(--color-terracotta)]"
-      aria-labelledby="constraint-title"
-      data-testid="constraint-banner"
-    >
-      <div className="grid items-center gap-x-10 gap-y-5 px-6 py-6 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <section className="practice-constraint" aria-labelledby="constraint-title" data-testid="constraint-banner">
+      <div className="practice-constraint-summary">
         <div>
-          <p id="constraint-title" className="text-[13px] font-semibold text-terracotta-deep">
+          <p id="constraint-title" className="practice-kicker">
             The customer changed the brief
           </p>
           <blockquote className="font-display mt-2 text-[22px] leading-[1.22] sm:text-[26px]">“{CUSTOMER_CONSTRAINT.quote}”</blockquote>
           <p className="mt-2 text-[12.5px] text-ink-2">{CUSTOMER_CONSTRAINT.speaker}, synthetic sponsor statement</p>
         </div>
 
-        <div>
-          <p className="text-[15px] leading-relaxed" data-testid="suggestion-summary">
+        <div className="practice-constraint-action">
+          <p className="text-[14px] leading-relaxed" data-testid="suggestion-summary">
             {pending.length > 0 ? (
               <>
                 <span className="font-semibold">
                   {pending.length} suggested {pending.length === 1 ? 'change' : 'changes'}
                 </span>{' '}
-                would bring the plan in line with what she said. You see each one before anything is applied.
+                address the sponsor’s concern. Choose which ones belong in the program.
               </>
             ) : (
               <>
