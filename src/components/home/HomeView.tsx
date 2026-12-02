@@ -20,6 +20,8 @@ import { VIEWS, hrefFor } from '../../lib/router';
 import { formatCount, summarizeSmartReport } from '../../rules/smartReport';
 import { useStore } from '../../state/store';
 import { useGuideDock } from '../GuideDock';
+import { LandscapeCover } from './LandscapeCover';
+import { LandscapeAtmosphere } from './LandscapeAtmosphere';
 import './home.css';
 
 const steps = {
@@ -135,8 +137,13 @@ export function HomeView() {
         </span>
       </header>
 
-      <section className="field-cover" aria-labelledby="field-guide-heading">
-        <img className="field-cover-art" src={`${import.meta.env.BASE_URL}images/field-atlas.webp`} alt="" />
+      <LandscapeCover>
+        <img
+          className="field-cover-art"
+          src={`${import.meta.env.BASE_URL}images/san-jacinto.webp`}
+          alt="Engraving of Mount San Jacinto above Palm Springs, with an aerial tram on the rocky slope and wind turbines on the desert floor."
+        />
+        <LandscapeAtmosphere />
         <div className="field-cover-content">
           <p className="field-cover-label">
             <span aria-hidden="true" /> Active field guide
@@ -157,8 +164,11 @@ export function HomeView() {
               View worked example <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           </div>
+          <p className="field-cover-place" aria-hidden="true">
+            Mount San Jacinto · Palm Springs, CA
+          </p>
         </div>
-      </section>
+      </LandscapeCover>
 
       <section className="field-journey" aria-labelledby="journey-heading">
         <div className="field-section-heading">

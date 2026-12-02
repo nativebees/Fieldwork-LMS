@@ -28,7 +28,9 @@ Version 0.2 was built by Claude Code on 2026-11-30 from Sean's review of the hos
 
 ## Local application revision
 
-On 2026-12-01 Sean requested a UI and UX revision for self-guided hiring review. Codex redesigned the workspace and practice views, generated the mountain illustration, added a separate worked example, and packaged the source, local preview and screenshots. The original scenario and product direction remain Sean’s work. The generated illustration is bundled in `public/images/field-atlas.webp`.
+On 2026-12-01 Sean requested a UI and UX revision for self-guided hiring review. Codex redesigned the workspace and practice views, generated the mountain illustration, added a separate worked example, and packaged the source, local preview and screenshots. The original scenario and product direction remain Sean’s work.
+
+Sean chose the Palm Springs setting for the animated cover. Codex generated a new field-guide engraving inspired by Mount San Jacinto and the Coachella Valley and drew the animated tramway and wind turbines as vector artwork. The desert illustration is bundled in `public/images/san-jacinto.webp`.
 
 ## Testing
 
