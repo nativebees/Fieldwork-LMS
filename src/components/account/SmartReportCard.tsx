@@ -114,7 +114,7 @@ export function SmartReportCard({ report, summary, selected, onSelect }: Props) 
           {report.title}
         </h2>
         <p className="field-report-meta" data-testid="smart-report-scope">
-          {report.products.join(', ')} · {formatDateRange(report.period.start, report.period.end)} · {report.period.days} days. Shared by{' '}
+          {report.products.join(', ')}, {formatDateRange(report.period.start, report.period.end)}, {report.period.days} days. Shared by{' '}
           {report.sharedBy.name} ({report.sharedBy.role}) on {formatDate(report.generatedOn)}, with attribution to individuals{' '}
           {report.attribution}.
         </p>

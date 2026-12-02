@@ -32,9 +32,15 @@ On 2026-12-01 Sean requested a UI and UX revision for self-guided hiring review.
 
 Sean chose the Palm Springs setting for the animated cover. Codex generated a new field-guide engraving inspired by Mount San Jacinto and the Coachella Valley and drew the animated tramway and wind turbines as vector artwork. The desert illustration is bundled in `public/images/san-jacinto.webp`.
 
+## Palette and label revision
+
+On 2026-12-02 Sean said the hiring-review revision read as the output of a different tool, and asked for the interface to sit naturally in Anthropic's visual language. Claude Code restored the colour tokens from the original brief, mapped the revision's hardcoded greens onto those tokens by role, recoloured the mark, moved the labels to sentence case and returned the charts to the terracotta and blue pair. `DECISIONS.md` rows 39 to 44 give the reasons.
+
+Nothing else from the Codex revision was changed. Its layout, the engraving, the animated cover and the worked example are as Codex made them.
+
 ## Testing
 
-The original v0.2 automated tests ran on 2026-11-30. The local revision passed 119 unit tests and 12 browser tests, including an axe-core accessibility check and an isolation check for the worked example. The current results are in `EVIDENCE.md`.
+The original v0.2 automated tests ran on 2026-11-30. The local revision passed 119 unit tests and 12 browser tests, including an axe-core accessibility check and an isolation check for the worked example. The palette and label revision passed 119 unit tests and 14 browser tests on 2026-12-02. The current results are in `EVIDENCE.md`.
 
 No person has tested the application. No screen reader, Safari, Firefox or physical touch device was used.
 
@@ -54,7 +60,7 @@ The brief calls for two relevant reviewers to attempt the same task, and for one
 
 ## Claims this repository supports
 
-- Sean directed a working prototype built with Claude Code.
+- Sean directed a working prototype built with Claude Code. One interface revision and the cover illustration were made with Codex, as recorded above.
 - The prototype runs one complete journey on synthetic data with scripted coaching.
 
 ## Claims it does not support

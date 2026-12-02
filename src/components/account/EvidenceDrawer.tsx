@@ -38,7 +38,7 @@ export function EvidenceDrawer({ hypothesis, cohort, observations, onClose }: Pr
           <section>
             <h3 className="eyebrow mb-2">Observations</h3>
             <p className="meta mb-3">
-              Window {formatDateRange(OBSERVATION_WINDOW.start, OBSERVATION_WINDOW.end)}, {OBSERVATION_WINDOW.days} days, UTC ·{' '}
+              Window {formatDateRange(OBSERVATION_WINDOW.start, OBSERVATION_WINDOW.end)}, {OBSERVATION_WINDOW.days} days, UTC.{' '}
               {SNAPSHOT_LABEL}
             </p>
             <ul className="flex flex-col">

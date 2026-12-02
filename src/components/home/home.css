@@ -1,14 +1,14 @@
 .field-home {
-  --field-forest: #163d35;
-  --field-muted: #58675e;
-  --field-rule: #d5d9cd;
-  --field-paper: #fffef8;
+  --field-forest: var(--color-ink);
+  --field-muted: var(--color-ink-2);
+  --field-rule: #dcd9d0;
+  --field-paper: var(--color-paper);
   box-sizing: border-box;
   width: 100%;
   max-width: 1320px;
   margin: 0 auto;
   padding: 30px clamp(22px, 3.1vw, 46px) 72px;
-  color: #1c3028;
+  color: var(--color-ink);
 }
 
 .field-home-heading,
@@ -69,7 +69,7 @@
   padding: 7px 12px;
   border: 1px solid var(--field-rule);
   border-radius: 999px;
-  color: #3d5145;
+  color: var(--color-ink-2);
   font-size: 12px;
   font-weight: 550;
   white-space: nowrap;
@@ -129,9 +129,9 @@
   position: absolute;
   bottom: 8px;
   margin: 0;
-  color: #bbcdc2;
-  font: 400 9px/1.3 var(--font-mono);
-  letter-spacing: 0.035em;
+  color: #ccc7b8;
+  font: italic 400 11.5px/1.3 var(--font-serif);
+  letter-spacing: 0;
   pointer-events: none;
 }
 @media (min-width: 541px) and (max-width: 1023px) {
@@ -143,12 +143,11 @@
 .field-cover-label,
 .field-micro,
 .field-stop-number {
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   line-height: 1.4;
-  font-weight: 500;
-  letter-spacing: 0.105em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .field-cover-label,
@@ -159,7 +158,7 @@
 }
 
 .field-cover-label {
-  color: #c9d8c4;
+  color: #d8d4c4;
   margin: 0 0 15px;
 }
 .field-cover-label > span {
@@ -179,7 +178,7 @@
 }
 
 .field-cover h2 em {
-  color: #c6d9b6;
+  color: #f6b294;
   font-weight: 420;
 }
 .field-cover .field-cover-summary {
@@ -187,7 +186,7 @@
   margin: 15px 0 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #e3eadb;
+  color: #ece8d8;
 }
 
 .field-cover-actions {
@@ -202,7 +201,7 @@
   border-radius: 7px;
   padding: 0 16px;
   background: #f4f1db;
-  color: #172f26;
+  color: var(--color-ink);
   text-decoration: none;
   font-size: 13px;
   font-weight: 650;
@@ -218,12 +217,12 @@
 .field-example-link {
   min-height: 36px;
   gap: 3px;
-  color: #e7ecd8;
+  color: #ece8d8;
   font-size: 12px;
   font-weight: 550;
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: #93aa99;
+  text-decoration-color: rgb(236 232 216 / 55%);
 }
 .field-example-link:hover {
   text-decoration-color: currentColor;
@@ -248,6 +247,7 @@
 
 .field-micro {
   color: var(--field-muted);
+  font-weight: 500;
 }
 .field-journey-steps {
   display: grid;
@@ -267,7 +267,7 @@
   border: 1px solid var(--field-rule);
   border-radius: 11px;
   background: var(--field-paper);
-  color: #26392f;
+  color: var(--color-ink);
   text-decoration: none;
   transition:
     border-color 0.16s,
@@ -277,8 +277,8 @@
 
 .field-stop:hover {
   transform: translateY(-2px);
-  border-color: #7e9e8d;
-  background: #f4f7ee;
+  border-color: var(--color-control);
+  background: var(--color-surface-soft);
 }
 .field-stop-top {
   margin-bottom: 12px;
@@ -290,12 +290,12 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  color: #2e6555;
-  background: #deebe2;
+  color: var(--color-sage-deep);
+  background: var(--color-sage-wash);
 }
 .field-stop-rehearsal .field-stop-icon {
-  background: #f3e4d7;
-  color: #8b5032;
+  background: var(--color-terracotta-wash);
+  color: var(--color-terracotta-deep);
 }
 .field-stop-studio .field-stop-icon {
   background: #e9e5ee;
@@ -306,12 +306,13 @@
   color: #3b6270;
 }
 .field-stop-review .field-stop-icon {
-  background: #eee9ce;
-  color: #71632a;
+  background: var(--color-ochre-wash);
+  color: var(--color-ochre-deep);
 }
 .field-stop-number {
-  color: #626e62;
-  font-size: 10px;
+  color: var(--color-ink-3);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .field-stop-title {
   gap: 5px;
@@ -320,7 +321,7 @@
   line-height: 1.05;
 }
 .field-stop-title svg {
-  color: #698071;
+  color: var(--color-ink-3);
   opacity: 0;
   transition: opacity 0.15s;
 }
@@ -356,13 +357,13 @@
   gap: 8px;
 }
 .field-card-name svg {
-  color: #4a6453;
+  color: var(--color-ink-2);
 }
 .field-card-heading h2 {
   font-size: 24px;
 }
 .field-card-heading > .field-micro {
-  font-size: 9px;
+  font-weight: 500;
   text-align: right;
 }
 .field-panel-intro {
@@ -384,13 +385,13 @@
   padding: 4px 8px;
   border-radius: 5px;
   text-align: left;
-  color: #31463a;
+  color: var(--color-ink);
 }
 .field-report-row[aria-pressed='true'] {
-  background: #e8eee3;
+  background: var(--color-terracotta-wash);
 }
 .field-report-row:hover {
-  background: #eff2e9;
+  background: var(--color-surface-soft);
 }
 .field-row-label {
   font-size: 12px;
@@ -400,32 +401,31 @@
   overflow: hidden;
   height: 5px;
   border-radius: 5px;
-  background: #dfe5d9;
+  background: var(--color-surface);
 }
 .field-bar > span {
   display: block;
   height: 100%;
-  background: #87a892;
+  background: var(--color-chart-other);
   border-radius: inherit;
 }
 .field-report-row[aria-pressed='true'] .field-bar > span {
-  background: #3e725d;
+  background: var(--color-chart-focus);
 }
 .field-share {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  font-size: 11px;
+  font-size: 12px;
 }
 .overview-question {
   padding: 12px 20px 16px;
   margin-top: 10px;
-  background: #f0f3e9;
+  background: var(--color-surface-soft);
   border-top: 1px solid var(--field-rule);
 }
 .overview-question .field-micro {
-  color: #3c5b49;
-  font-size: 9px;
+  color: var(--color-ink-2);
+  font-weight: 600;
 }
 .overview-question p {
   margin: 4px 0 0;
@@ -459,7 +459,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 14px;
-  border-top: 1px solid #e0e3d8;
+  border-top: 1px solid var(--color-rule);
   padding: 7px 0;
   font-size: 12px;
 }
@@ -477,7 +477,7 @@
   gap: 8px;
   min-height: 36px;
   margin: 0 20px 12px;
-  color: #285a45;
+  color: var(--color-terracotta-deep);
   font-size: 13px;
   font-weight: 650;
 }

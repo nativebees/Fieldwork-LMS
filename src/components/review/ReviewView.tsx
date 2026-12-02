@@ -17,7 +17,7 @@ import {
   Lock,
   MessageSquareQuote,
 } from 'lucide-react';
-import { ACCOUNT, CUSTOMER_CONSTRAINT, OBSERVATION_WINDOW, SELLER_PROFILES } from '../../fixtures/account';
+import { CUSTOMER_CONSTRAINT, OBSERVATION_WINDOW, SELLER_PROFILES } from '../../fixtures/account';
 import { getAssessment } from '../../fixtures/assessments';
 import { SMART_REPORT } from '../../fixtures/smartReport';
 import { DISMISS_REASONS, INITIAL_INTERVENTION_CHOICES } from '../../fixtures/rehearsal';
@@ -214,7 +214,7 @@ export function ReviewView() {
     <div className="practice-page">
       <header className="practice-page-heading">
         <div>
-          <p className="practice-kicker">05 / Prove · {ACCOUNT.name}</p>
+          <p className="practice-kicker">Step 5 of 5, Prove</p>
           <h1 className="practice-view-title">What changed, and why.</h1>
           <p className="practice-page-intro">Review the seller’s decisions, the customer’s plan and the evidence to collect next.</p>
         </div>

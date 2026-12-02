@@ -16,7 +16,7 @@ const BUTTON_BASE =
   'disabled:pointer-events-none disabled:opacity-45';
 
 const BUTTON_VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-ink text-canvas border border-ink hover:bg-[#304c3c]',
+  primary: 'bg-ink text-canvas border border-ink hover:bg-[#2b2b29]',
   accent: 'bg-terracotta-deep text-paper border border-terracotta-deep hover:bg-[#93401f] hover:border-[#93401f]',
   secondary: 'bg-paper text-ink border border-control hover:border-ink hover:bg-surface-soft',
   ghost: 'bg-transparent text-ink-2 border border-transparent hover:bg-surface hover:text-ink',

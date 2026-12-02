@@ -53,13 +53,13 @@ function Body({ change }: { change: ProgramChange }) {
     case 'lesson-added':
       return (
         <p className="text-[13.5px]">
-          <span className="font-semibold">{change.title}</span> <span className="text-ink-2">· {change.where}</span>
+          <span className="font-semibold">{change.title}</span> <span className="text-ink-2">in {change.where}</span>
         </p>
       );
     case 'lesson-removed':
       return (
         <p className="text-[13.5px]">
-          <span className="font-semibold">{change.title}</span> <span className="text-ink-2">· was {change.where}</span>
+          <span className="font-semibold">{change.title}</span> <span className="text-ink-2">was in {change.where}</span>
         </p>
       );
     case 'lesson-replaced':

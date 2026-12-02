@@ -195,7 +195,7 @@ export function AccountView() {
       <header className="field-signal-header">
         <div>
           <p className="field-step">
-            <span className="field-step-mark" aria-hidden="true" /> Step 01 / 05 <span aria-hidden="true">·</span> Signal
+            <span className="field-step-mark" aria-hidden="true" /> Step 1 of 5, Signal
           </p>
           <h1 className="field-title">
             Make the next customer conversation <em>useful.</em>
@@ -210,7 +210,7 @@ export function AccountView() {
           </span>
           <p className="field-meeting-name">{ACCOUNT.name}</p>
           <p className="field-meeting-detail">
-            <CalendarDays size={14} aria-hidden="true" /> {ACCOUNT.crm.stage} · {formatDate(ACCOUNT.crm.nextMeeting.date)}
+            <CalendarDays size={14} aria-hidden="true" /> {ACCOUNT.crm.stage}, {formatDate(ACCOUNT.crm.nextMeeting.date)}
           </p>
           <p className="field-meeting-timing">
             Meeting prep, {daysBetween(ACCOUNT.crm.asOf, ACCOUNT.crm.nextMeeting.date)} days before the review

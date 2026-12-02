@@ -11,10 +11,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 500 10.5px/1.45 var(--font-mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #486350;
+  font: 600 12.5px/1.4 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--color-ink-2);
 }
 
 .practice-view-title {
@@ -72,18 +71,18 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
-  border: 1px solid #d5dfd3;
+  border: 1px solid var(--color-rule);
   border-radius: 10px;
-  background: #eaf1e7;
+  background: var(--color-surface-soft);
   padding: 14px 18px;
   font-size: 13.5px;
-  color: #2c4b3c;
+  color: var(--color-ink);
 }
 
 .practice-constraint {
-  border: 1px solid #c5d2c5;
+  border: 1px solid #f2d0c4;
   border-radius: 14px;
-  background: #e8efe5;
+  background: var(--color-terracotta-wash);
   overflow: hidden;
 }
 
@@ -96,7 +95,7 @@
 
 .practice-constraint blockquote {
   max-width: 44ch;
-  color: #1e3d34;
+  color: var(--color-ink);
 }
 
 .practice-workbench {
@@ -164,9 +163,9 @@
   gap: 22px 30px;
   padding: clamp(20px, 2.8vw, 36px);
   border-radius: 13px 13px 0 0;
-  border-bottom: 1px solid #c6d1c3;
-  background-color: #e8eee2;
-  background-image: linear-gradient(108deg, #f1f3e8 0%, #e3ecdf 100%);
+  border-bottom: 1px solid var(--color-rule-strong);
+  background-color: #eceae2;
+  background-image: linear-gradient(108deg, var(--color-surface-soft) 0%, var(--color-surface) 100%);
 }
 
 .practice-reader-cover .practice-program-meta {
@@ -176,7 +175,7 @@
 .practice-reader-progress {
   display: grid;
   gap: 13px;
-  border-top: 1px solid #b4c4b3;
+  border-top: 1px solid var(--color-rule-strong);
   padding-top: 16px;
 }
 
@@ -185,15 +184,15 @@
 }
 
 .practice-reader-progress [aria-hidden='true'] {
-  background-color: #c3d1c1;
+  background-color: var(--color-rule-strong);
 }
 
 .practice-reader-progress [aria-hidden='true'] > div {
-  background-color: #385f49;
+  background-color: var(--color-ink);
 }
 
 .practice-lesson-nav {
-  background: #f8f9f2;
+  background: var(--color-canvas);
 }
 
 .practice-lesson-nav select {
@@ -214,7 +213,7 @@
   gap: 5px;
   padding: 5px 0;
   font-size: 12px;
-  color: #466452;
+  color: var(--color-terracotta-deep);
   font-weight: 600;
 }
 
@@ -230,12 +229,12 @@
   margin-block: 25px 16px;
   padding: clamp(20px, 2.4vw, 32px);
   border-radius: 14px;
-  background: #183c32;
-  color: #f4f6ec;
+  background: var(--color-ink);
+  color: var(--color-canvas);
 }
 
 .practice-measure .practice-kicker {
-  color: #bfd7bb;
+  color: #d3d1c8;
 }
 
 .practice-measure h2 {
@@ -243,24 +242,24 @@
   max-width: 44ch;
   font: 450 clamp(23px, 2.05vw, 32px)/1.14 var(--font-serif);
   letter-spacing: -0.02em;
-  color: #f4f6ec;
+  color: var(--color-canvas);
 }
 
 .practice-measure p:last-child {
   margin-top: 7px;
   font-size: 13px;
-  color: #d3e0d1;
+  color: #d3d1c8;
 }
 
 .practice-measure dl {
   display: flex;
   gap: 25px;
-  border-top: 1px solid #52705e;
+  border-top: 1px solid rgb(250 249 245 / 0.22);
   padding-top: 15px;
 }
 
 .practice-measure dt {
-  color: #c5d9c3;
+  color: #d3d1c8;
   font-size: 12px;
 }
 
@@ -299,10 +298,10 @@
   width: 31px;
   height: 31px;
   flex: none;
-  border: 1px solid #d3dcca;
+  border: 1px solid var(--color-rule);
   border-radius: 8px;
-  background: #edf2e7;
-  color: #3e634d;
+  background: var(--color-surface-soft);
+  color: var(--color-ink-2);
   display: grid;
   place-items: center;
 }
@@ -331,7 +330,7 @@
   }
 
   .practice-constraint-action {
-    border-left: 1px solid #b8c9ba;
+    border-left: 1px solid #f2d0c4;
     padding-left: clamp(18px, 2vw, 28px);
   }
 
@@ -342,7 +341,7 @@
   .practice-reader-progress {
     padding: 0 0 0 22px;
     border: 0;
-    border-left: 1px solid #b4c4b3;
+    border-left: 1px solid var(--color-rule-strong);
   }
 
   .practice-measure {
@@ -352,7 +351,7 @@
   .practice-measure dl {
     padding: 0 0 0 24px;
     border: 0;
-    border-left: 1px solid #52705e;
+    border-left: 1px solid rgb(250 249 245 / 0.22);
   }
 
   .practice-report-part {
@@ -427,11 +426,11 @@
   overflow: hidden;
   margin-block: 8px 9px;
   border-radius: 2px;
-  background: #e4e9de;
+  background: var(--color-surface);
 }
 
 .practice-origin-track > span {
   display: block;
   height: 100%;
-  background: #67886d;
+  background: var(--color-chart-focus);
 }

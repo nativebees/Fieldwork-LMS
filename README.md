@@ -24,13 +24,13 @@ To preview in Cursor, open the project folder and run `npm ci` followed by `npm 
 
 **Open the Smart Report** starts an empty practice session. The five steps follow one adoption review.
 
-| Step | What to try |
-| --- | --- |
-| Signal | Open Campaign briefs. Read what the usage figures support, switch seller profile and record a first call. |
-| Rehearse | Ask Dana to walk through the last brief. Listen for the approval problem that changes the initial recommendation. |
-| Build | Preview the suggested revisions or edit the plan yourself. Check the claim-verification lesson and who approves the brief. |
-| Preview | Try the claim check as the customer. Choose a source and inspect the feedback for each criterion. |
-| Prove | Compare the initial and revised plan. Inspect the proposed 14- and 28-day checks and export a customer brief. |
+| Step     | What to try                                                                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Signal   | Open Campaign briefs. Read what the usage figures support, switch seller profile and record a first call.                  |
+| Rehearse | Ask Dana to walk through the last brief. Listen for the approval problem that changes the initial recommendation.          |
+| Build    | Preview the suggested revisions or edit the plan yourself. Check the claim-verification lesson and who approves the brief. |
+| Preview  | Try the claim check as the customer. Choose a source and inspect the feedback for each criterion.                          |
+| Prove    | Compare the initial and revised plan. Inspect the proposed 14- and 28-day checks and export a customer brief.              |
 
 Pip answers questions from a reviewed, scripted set throughout the journey.
 

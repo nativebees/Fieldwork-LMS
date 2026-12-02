@@ -195,7 +195,7 @@ export function StudioView() {
     <div className="practice-page">
       <header className="practice-page-heading">
         <div className="min-w-0">
-          <p className="practice-kicker">03 / Build · Seller studio</p>
+          <p className="practice-kicker">Step 3 of 5, the seller’s studio</p>
           <h1 className="practice-view-title" data-testid="studio-title">
             {program.title || 'Untitled program'}
           </h1>
